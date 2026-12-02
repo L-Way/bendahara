@@ -1,5 +1,5 @@
 {
-  "name": "Buku Bendahara – Yayasan Pesantren Islamiyah Gunung Raya",
+  "name": "Buku Bendahara – Yayasan Pondok Pesantren Islamiyah Gunung Raya",
   "short_name": "Bendahara",
   "description": "Pencatatan SPP, gaji guru, dan kas MTs dan MA Gunung Raya",
   "lang": "id",
@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f3f6f5",
-  "theme_color": "#0f766e",
+  "background_color": "#f3f7f2",
+  "theme_color": "#057a38",
   "icons": [
     {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
