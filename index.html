@@ -366,6 +366,10 @@ document.addEventListener('keydown',e=>e.key==='Escape'&&close());
 const fld=(l,id,v='',t='text',x='')=>`<label class="f"><span>${l}</span><input class="in" id="${id}" type="${t}" value="${esc(v)}" ${x}${t==='number'?' min="0" inputmode="numeric"':''}></label>`;
 const sel=(l,id,a,v)=>`<label class="f"><span>${l}</span><select class="in" id="${id}">${a.map(o=>Array.isArray(o)?o:[o,o]).map(([k,t])=>`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
 const empty=(m,b,fn)=>`<div class="card empty"><div class="em">✦</div><p>${m}</p><button class="btn p" onclick="${fn}">${b}</button></div>`;
+const PCSS=`<style>#pr,#pr *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#pr{font:12px/1.5 Arial,Helvetica,sans-serif;color:#111;padding:0}#pr .kop{display:flex;align-items:center;gap:14px;padding-bottom:8px;border-bottom:3px double #17603c;margin-bottom:14px}#pr .kop img{height:54px;width:auto}#pr .kop b{display:block;font-size:17px;color:#17603c}#pr .kop small{color:#555}#pr h2.jd{text-align:center;margin:6px 0 2px;font:700 16px Arial,sans-serif;letter-spacing:.08em;color:#17603c}#pr p.sb{text-align:center;color:#555;margin:0 0 12px}#pr table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:11px}#pr th{background:#17603c;color:#fff;border:1px solid #17603c;padding:5px 8px;text-align:left}#pr td{border:1px solid #cfd8d2;padding:5px 8px;color:#111}#pr tbody tr:nth-child(even) td{background:#f3f7f4}#pr tbody tr:last-child td{background:#dcebe3;font-weight:700}#pr .r{text-align:right}#pr h4.sh{margin:12px 0 4px;color:#17603c;font-size:12px}#pr .stat{display:flex;gap:10px;margin:8px 0 12px}#pr .stat div{flex:1;border:1px solid #cfd8d2;border-left:4px solid #17603c;background:#f3f7f4;padding:8px 10px}#pr .stat small{display:block;color:#555}#pr .stat b{font-size:15px;color:#17603c}#pr .ttd{display:flex;justify-content:space-between;margin-top:26px;text-align:center;break-inside:avoid}#pr .ttd div.c{min-width:190px}#pr .ttd .nm{margin-top:58px;border-top:1px solid #333;padding-top:2px;font-weight:700}#pr .ft{color:#777;font-size:9.5px;margin-top:12px}</style>`,
+kopHTML=sub=>`<div class="kop"><img src="${LOGO}" alt=""><div><b>${esc(S.set.sekolah)}</b><small>${sub}</small></div></div>`,
+ttdHTML=()=>`<div class="ttd"><div class="c">Mengetahui,<br>Kepala Sekolah<div class="nm">${esc(S.set.kepsek||'')||'&nbsp;'}</div></div><div class="c">${fmtD(tdy())}<br>Bendahara<div class="nm">${esc(S.set.bendahara||'')||'&nbsp;'}</div></div></div>`,
+statHTML=kv=>`<div class="stat">${kv.map(([a,v])=>`<div><small>${a}</small><b>${v}</b></div>`).join('')}</div>`;
 function pr(h){$('#pr').innerHTML=h;setTimeout(()=>print(),60)}
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Tersalin')}catch(e){modal('Salin manual',`<textarea class="in" rows="9" readonly onfocus="this.select()">${esc(t)}</textarea>`,[['Tutup','p']])}}
 const shiftM=(k,d)=>{const[y,m]=ui[k].split('-').map(Number),x=new Date(y,m-1+d,1);ui[k]=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');render()};
@@ -445,8 +449,17 @@ function payM(t,k,c){PC={t,k,c};const r=S[t][k],x=stOf(r,c.due),cs=cicOf(r);
  [['Batal','g'],['Simpan','p',()=>{const j=nv('#p_j'),d=$('#p_d').value,n=1;if(!(j>0)||!d){toast('Isi tanggal dan jumlah');return false}
   const xx={mt:$('#p_m').value,nt:$('#p_t').value.trim()};if(n>1){if(c.due>0&&j<c.due){toast('Beberapa bulan sekaligus harus dibayar penuh');return false}fr.slice(0,n).forEach(m=>addCic(t,m.k,m.c,j,d,xx))}else addCic(t,k,c,j,d,xx);
   save();render();toast(c.due>0&&j<c.due?'Cicilan tercatat':'Pembayaran tercatat')}]])}
-function cicPrint(cid){const{t,k,c}=PC,r=S[t][k],cs=cicOf(r),i=cs.findIndex(e=>e.id===cid),e=cs[i],d=r.due!=null?r.due:paidOf(r),sofar=sum(cs.slice(0,i+1),x=>x.jml),left=Math.max(0,d-sofar),cc=cs.length>1||left>0;
- pr(`<img src="${LOGO}" alt="" style="display:block;margin:0 auto 6px;height:64px"><h2 style="text-align:center">KUITANSI</h2><p style="text-align:center">${esc(S.set.sekolah)}</p><table><tr><td width="38%">No.</td><td>KW-${e.id.slice(0,5).toUpperCase()}</td></tr><tr><td>Diterima dari</td><td>${esc(c.who)} (${esc(c.sub)})</td></tr><tr><td>Sejumlah</td><td><b>${rp(e.jml)}</b><br><i>${cap(say(e.jml))} rupiah</i></td></tr><tr><td>Untuk</td><td>${esc(c.title)}${cc?' — cicilan ke-'+(i+1):''}</td></tr>${cc&&d>0?`<tr><td>Total tagihan</td><td>${rp(d)}</td></tr><tr><td>Terbayar s.d. kuitansi ini</td><td>${rp(sofar)}</td></tr><tr><td>Sisa</td><td>${left>0?rp(left):'<b>LUNAS</b>'}</td></tr>`:''}</table><div class="sg">${fmtD(e.tgl)}<br>Bendahara<br><br><br><b>${esc(S.set.bendahara||'………………')}</b></div>`)}
+function cicPrint(cid){const k=kwData(cid);if(!k)return;
+ pr(PCSS+`<style>@page{size:A5 landscape;margin:8mm}#pr .kw{border:2px solid #17603c;outline:1px solid #b9d3c5;outline-offset:2px;padding:14px 18px 12px}#pr .kop{margin-bottom:8px}#pr .no{margin-left:auto;text-align:right}#pr .no small{display:block;color:#666}#pr .no b{display:block;font-size:14px;color:#111}#pr h2.jd{font-size:19px;letter-spacing:.35em;margin:8px 0 14px}#pr .fr{display:flex;gap:10px;align-items:flex-end;margin-bottom:9px}#pr .fr>span{width:130px;color:#555}#pr .fr>div{flex:1;border-bottom:1px dotted #888;padding-bottom:2px}#pr .tb{background:#f3f7f4;font-style:italic;padding:5px 9px;border-bottom:0!important}#pr .bt{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px}#pr .amt{border:2px solid #17603c;background:#f3f7f4;padding:8px 22px;font:700 21px Arial,sans-serif;color:#17603c}#pr .st{font-weight:700;margin-top:6px;color:${k.cc&&k.left>0?'#a35a0a':'#17603c'}}#pr .sg2{text-align:center;min-width:190px}#pr .sg2 .nm{margin-top:50px;border-top:1px solid #333;padding-top:2px;font-weight:700}</style>
+ <div class="kw"><div class="kop"><img src="${LOGO}" alt=""><div><b>${esc(S.set.sekolah)}</b><small>Bukti penerimaan pembayaran</small></div><div class="no"><small>No. kuitansi</small><b>${k.kw}</b><small>${fmtD(k.tgl)}</small></div></div>
+ <h2 class="jd">KUITANSI</h2>
+ <div class="fr"><span>Telah terima dari</span><div><b>${esc(k.who)}</b> (${esc(k.sub)})</div></div>
+ <div class="fr"><span>Terbilang</span><div class="tb">${esc(k.terb)}</div></div>
+ <div class="fr"><span>Untuk pembayaran</span><div>${esc(k.untuk)}${k.cc?' (cicilan ke-'+(k.i+1)+')':''}</div></div>
+ ${k.mt?`<div class="fr"><span>Metode</span><div>${esc(k.mt)}</div></div>`:''}
+ ${k.cc&&k.due>0?`<div class="fr"><span>Rincian tagihan</span><div>Total ${rp(k.due)} · Terbayar s.d. kuitansi ini ${rp(k.sofar)} · Sisa ${rp(k.left)}</div></div>`:''}
+ <div class="bt"><div><div class="amt">${rp(k.e.jml)},-</div><div class="st">${k.cc&&k.left>0?'SISA TAGIHAN '+rp(k.left):'LUNAS'}</div></div><div class="sg2">${fmtD(k.tgl)}<br>Bendahara<div class="nm">${esc(S.set.bendahara||'')||'&nbsp;'}</div></div></div>
+ <div class="ft" style="text-align:center">Dicetak dari Buku Bendahara · ${esc(fmtDT(nowI()))}</div></div>`)}
 const cicDel=cid=>{const{t,k,c}=PC;ask('Hapus cicilan ini?',()=>{delCic(t,k,cid);save();render();toast('Cicilan dihapus');if(S[t][k])payM(t,k,c)})};
 const sppCtx=(s,ym)=>({title:'SPP '+mLabel(ym),who:s.nama,sub:kn(s,taOf(ym)),due:sppNet(s),kat:'SPP',ket:'SPP '+mLabel(ym)+' – '+s.nama});
 function sppM(sid,ym){const s=S.siswa.find(x=>x.id===sid);if(!s)return;const c=sppCtx(s,ym);c.open="catatM('"+sid+"','spp','"+ym+"')";payM('spp',sid+'|'+ym,c)}
@@ -516,54 +529,70 @@ function wrapT(v,mw,z,b){const out=[];let cur='';nz(v).split(' ').forEach(w=>{co
 function Pdf(W,H){const P=[];let cur=null;const f=n=>n.toFixed(2),o={W,H,
  add(){cur=[];P.push(cur);return o},
  text(x,y,v,z=10,q={}){v=nz(v);const w=tw(v,z,q.b);if(q.al==='r')x-=w;else if(q.al==='c')x-=w/2;const c=q.c||[0,0,0];cur.push(`BT /${q.b?'F2':q.i?'F3':'F1'} ${z} Tf ${c.join(' ')} rg ${f(x)} ${f(H-y)} Td (${pe(v)}) Tj ET`)},
- line(x1,y1,x2,y2,w=.5,g=.8){cur.push(`${w} w ${g} G ${f(x1)} ${f(H-y1)} m ${f(x2)} ${f(H-y2)} l S`)},
- rect(x,y,w,h,fill,stroke,lw=.6){cur.push(`${fill!=null?fill+' g ':''}${stroke!=null?stroke+' G ':''}${lw} w ${f(x)} ${f(H-y-h)} ${f(w)} ${f(h)} re ${fill!=null&&stroke!=null?'B':fill!=null?'f':'S'}`)},
+ line(x1,y1,x2,y2,w=.5,g=.8,dash){cur.push(`${dash?'['+dash+'] 0 d ':''}${w} w ${Array.isArray(g)?g.join(' ')+' RG':g+' G'} ${f(x1)} ${f(H-y1)} m ${f(x2)} ${f(H-y2)} l S${dash?' [] 0 d':''}`)},
+ rect(x,y,w,h,fill,stroke,lw=.6){const K=(v,f)=>Array.isArray(v)?v.join(' ')+(f?' rg ':' RG '):v+(f?' g ':' G ');cur.push(`${fill!=null?K(fill,1):''}${stroke!=null?K(stroke,0):''}${lw} w ${f(x)} ${f(H-y-h)} ${f(w)} ${f(h)} re ${fill!=null&&stroke!=null?'B':fill!=null?'f':'S'}`)},
  img(x,y,w,h){cur.push(`q ${f(w)} 0 0 ${f(h)} ${f(x)} ${f(H-y-h)} cm /Im1 Do Q`)},
  out(img){let b='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const offs=[],n=P.length,add=body=>{offs.push(b.length);b+=offs.length+' 0 obj\n'+body+'\nendobj\n'};
   add('<</Type/Catalog/Pages 2 0 R>>');add(`<</Type/Pages/Kids[${P.map((_,i)=>(7+i*2)+' 0 R').join(' ')}]/Count ${n}>>`);
   ['Helvetica','Helvetica-Bold','Helvetica-Oblique'].forEach(x=>add(`<</Type/Font/Subtype/Type1/BaseFont/${x}/Encoding/WinAnsiEncoding>>`));
   add(img?`<</Type/XObject/Subtype/Image/Width ${img.w}/Height ${img.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.d.length}>>\nstream\n${img.d}\nendstream`:'null');
-  P.forEach((pg,i)=>{const ft=`Halaman ${i+1} dari ${n}`,c=pg.join('\n')+`\nBT /F1 8 Tf .5 .5 .5 rg ${f(W-36-tw(ft,8))} 20 Td (${pe(ft)}) Tj ET`;
+  P.forEach((pg,i)=>{const ft=`Halaman ${i+1} dari ${n}`,c=pg.join('\n')+(o.nofoot?'':`\n.8 G .5 w 36 32 m ${f(W-36)} 32 l S\nBT /F1 8 Tf .5 .5 .5 rg ${f(W-36-tw(ft,8))} 20 Td (${pe(ft)}) Tj ET`+(o.foot?`\nBT /F1 8 Tf .5 .5 .5 rg 36 20 Td (${pe(o.foot)}) Tj ET`:''));
    add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R/F3 5 0 R>>${img?'/XObject<</Im1 6 0 R>>':''}>>/Contents ${8+i*2} 0 R>>`);add(`<</Length ${c.length}>>\nstream\n${c}\nendstream`)});
   const x=b.length;b+=`xref\n0 ${offs.length+1}\n0000000000 65535 f \n`+offs.map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${offs.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
   return Uint8Array.from(b,ch=>ch.charCodeAt(0)&255)}};return o}
 let _lj=null;
 async function logoJ(){if(_lj!==null)return _lj;try{const im=new Image();await new Promise((a,e)=>{im.onload=a;im.onerror=e;im.src=LOGO});const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);_lj={w:c.width,h:c.height,d:atob(c.toDataURL('image/jpeg',.92).split(',')[1])}}catch(e){_lj=false}return _lj}
 /* tabel dengan lebar kolom otomatis, teks membungkus, header diulang tiap halaman */
+const GR=[.09,.38,.24],GL=[.93,.96,.94],GY=[.4,.4,.4];
 function pdfTable(d,y,cols,rows,bold){const L=36,AV=d.W-72,z=8,pd=4,lh=10.5;
  const nat=cols.map((c,i)=>Math.max(24,Math.min(170,Math.max(tw(c.h,z,1),...rows.map(r=>tw(r[i],z)))+pd*2))),tot=nat.reduce((a,b)=>a+b,0),W=nat.map(w=>w*AV/tot),X=[];W.reduce((a,w,i)=>(X[i]=a,a+w),L);
- const head=()=>{const L2=cols.map((c,i)=>wrapT(c.h,W[i]-pd*2,z,1)),h=Math.max(...L2.map(a=>a.length))*lh+6;d.rect(L,y,AV,h,.93,.8,.5);L2.forEach((a,i)=>a.forEach((t,k)=>d.text(cols[i].r?X[i]+W[i]-pd:X[i]+pd,y+3+lh*(k+1)-2.5,t,z,{b:1,al:cols[i].r?'r':'l'})));y+=h};
+ const head=()=>{const L2=cols.map((c,i)=>wrapT(c.h,W[i]-pd*2,z,1)),h=Math.max(...L2.map(a=>a.length))*lh+6;d.rect(L,y,AV,h,GR,null,0);L2.forEach((a,i)=>a.forEach((t,k)=>d.text(cols[i].r?X[i]+W[i]-pd:X[i]+pd,y+3+lh*(k+1)-2.5,t,z,{b:1,al:cols[i].r?'r':'l',c:[1,1,1]})));y+=h};
  head();rows.forEach((r,ri)=>{const L2=r.map((v,i)=>wrapT(v,W[i]-pd*2,z,ri===bold)),h=Math.max(...L2.map(a=>a.length))*lh+6;
   if(y+h>d.H-46){d.add();y=36;head()}
+  if(ri===bold)d.rect(L,y,AV,h,[.86,.93,.89],null,0);else if(ri%2)d.rect(L,y,AV,h,[.965,.978,.968],null,0);
   L2.forEach((a,i)=>a.forEach((t,k)=>d.text(cols[i].r?X[i]+W[i]-pd:X[i]+pd,y+3+lh*(k+1)-2.5,t,z,{b:ri===bold,al:cols[i].r?'r':'l'})));y+=h;d.line(L,y,L+AV,y,.4,.88)});return y}
-async function pdfLaporan(r){const lg=await logoJ(),d=Pdf(842,595).add(),L=36,cx=421;let y=34;
- if(lg){const h=44,w=h*lg.w/lg.h;d.img(cx-w/2,y,w,h);y+=h+8}
- d.text(cx,y+12,r.title.toUpperCase(),14,{b:1,al:'c'});y+=28;d.text(cx,y,S.set.sekolah,10,{al:'c'});y+=13;d.text(cx,y,r.sub,9,{al:'c',c:[.35,.35,.35]});y+=22;
- const kv=r.kv?[['Jumlah transaksi',r.R.length],...r.kv]:[['Jumlah transaksi',r.R.length],['Total diterima',r.total]];
- kv.forEach(([a,v],i)=>{d.text(L,y,a,9.5);d.text(L+200,y,i===0?String(v):rp(v),9.5,{b:1,al:'r'});y+=14});y+=6;
+const tdy=()=>{const d=new Date(),l=new Date(d-d.getTimezoneOffset()*6e4);return l.toISOString().slice(0,10)};
+async function pdfLaporan(r){const lg=await logoJ(),d=Pdf(842,595).add(),L=36,R=d.W-36;let y=32,tx=L;d.foot=r.title+' · '+S.set.sekolah;
+ if(lg){const h=46,w=h*lg.w/lg.h;d.img(L,y,w,h);tx=L+w+14}
+ d.text(tx,y+19,S.set.sekolah,16,{b:1,c:GR});d.text(tx,y+35,'Laporan keuangan · Buku Bendahara',9,{c:GY});d.text(R,y+19,'Dicetak '+fmtD(tdy()),8.5,{al:'r',c:GY});
+ y+=58;d.line(L,y,R,y,2,GR);d.line(L,y+3,R,y+3,.5,.6);y+=28;
+ d.text(d.W/2,y,r.title.toUpperCase(),14,{b:1,al:'c'});y+=15;d.text(d.W/2,y,r.sub,9.5,{al:'c',c:GY});y+=18;
+ const kv=(r.kv?[['Jumlah transaksi',String(r.R.length)],...r.kv.map(([a,v])=>[a,rp(v)])]:[['Jumlah transaksi',String(r.R.length)],['Total diterima',rp(r.total)]]),n=kv.length,gp=10,bw=(R-L-gp*(n-1))/n;
+ kv.forEach(([a,v],i)=>{const x=L+i*(bw+gp);d.rect(x,y,bw,44,GL,[.8,.88,.84],.6);d.rect(x,y,3,44,GR,null,0);d.text(x+13,y+16,a,8.5,{c:GY});d.text(x+13,y+35,v,14,{b:1,c:GR})});y+=62;
  const need=h=>{if(y>d.H-h){d.add();y=36}},
- detail=()=>{need(100);d.text(L,y,r.sis?'Rincian pembayaran diterima':'Rincian pembayaran',10.5,{b:1});y+=8;
-  if(!r.R.length){d.text(L,y+14,'Tidak ada pembayaran pada periode ini',9,{c:[.4,.4,.4]});y+=26;return}
+ head=t=>{need(90);d.text(L,y,t,10.5,{b:1,c:GR});y+=8},
+ detail=()=>{head(r.sis?'Rincian pembayaran diterima':'Rincian pembayaran');
+  if(!r.R.length){d.text(L,y+14,'Tidak ada pembayaran pada periode ini',9,{c:GY});y+=26;return}
   const rows=r.R.map((x,i)=>r.C.map(c=>c[2]?rp(c[1](x,i)):String(c[1](x,i))));rows.push(r.C.map((c,i)=>i?(c[2]==='S'?rp(r.total):''):'Total'));
-  y=pdfTable(d,y,r.C.map(c=>({h:c[0],r:!!c[2]})),rows,rows.length-1)+14},
- secs=()=>r.sec.forEach(s=>{need(90);const M=s.m||[2],LF=s.lf||[],ra=i=>i&&!LF.includes(i);d.text(L,y,s.t,10.5,{b:1});y+=8;
-  y=pdfTable(d,y,s.h.map((h,i)=>({h,r:!!ra(i)})),s.rows.map(w=>w.map((v,i)=>M.includes(i)&&typeof v==='number'?rp(v):v)),-1)+14});
+  y=pdfTable(d,y,r.C.map(c=>({h:c[0],r:!!c[2]})),rows,rows.length-1)+16},
+ secs=()=>r.sec.forEach(s=>{head(s.t);const M=s.m||[2],LF=s.lf||[],ra=i=>i&&!LF.includes(i);
+  y=pdfTable(d,y,s.h.map((h,i)=>({h,r:!!ra(i)})),s.rows.map(w=>w.map((v,i)=>M.includes(i)&&typeof v==='number'?rp(v):v)),-1)+16});
  r.sis?(secs(),detail()):(detail(),secs());
- need(110);y+=10;d.text(L,y,stamp(),8,{c:[.4,.4,.4]});const sx=d.W-150;d.text(sx,y,'Bendahara',9.5,{al:'c'});d.line(sx-60,y+56,sx+60,y+56,.5,.3);d.text(sx,y+52,S.set.bendahara||'',9.5,{b:1,al:'c'});
+ need(72);y+=10;const c1=L+150,c2=R-150;
+ d.text(c1,y,'Mengetahui,',9.5,{al:'c'});d.text(c1,y+12,'Kepala Sekolah',9.5,{al:'c'});d.line(c1-80,y+52,c1+80,y+52,.5,.3);d.text(c1,y+48,S.set.kepsek||'',9.5,{b:1,al:'c'});
+ d.text(c2,y,fmtD(tdy()),9.5,{al:'c'});d.text(c2,y+12,'Bendahara',9.5,{al:'c'});d.line(c2-80,y+52,c2+80,y+52,.5,.3);d.text(c2,y+48,S.set.bendahara||'',9.5,{b:1,al:'c'});
  return d.out(lg||null)}
-async function pdfKuitansi(cid){const{t,k,c}=PC,r=S[t][k],cs=cicOf(r),i=cs.findIndex(e=>e.id===cid);if(i<0)throw 0;
- const e=cs[i],due=r.due!=null?r.due:paidOf(r),sofar=sum(cs.slice(0,i+1),x=>x.jml),left=Math.max(0,due-sofar),cc=cs.length>1||left>0,kw='KW-'+String(e.id).slice(0,5).toUpperCase(),lg=await logoJ(),W=595,H=420,d=Pdf(W,H).add();
- d.rect(22,22,W-44,H-44,null,.6,.8);let y=40;
- if(lg){const h=40,w=h*lg.w/lg.h;d.img(W/2-w/2,y,w,h);y+=h+6}
- d.text(W/2,y+12,'KUITANSI',16,{b:1,al:'c'});y+=28;d.text(W/2,y,S.set.sekolah,10,{al:'c'});y+=12;d.line(48,y,W-48,y,.6,.6);y+=18;
- const X=64,V=190,mw=W-48-V-10,row=(a,fn,big)=>{if(row.n++)d.line(X,y-10,W-48,y-10,.4,.9);d.text(X,y,a,10,{c:[.35,.35,.35]});const h=fn(y);y+=h+(big?10:12)};row.n=0;
- row('No.',()=>{d.text(V,y,kw,10);return 13});
- row('Diterima dari',()=>{const L2=wrapT(c.who+' ('+c.sub+')',mw,10,0);L2.forEach((t2,q)=>d.text(V,y+q*13,t2,10));return L2.length*13});
- row('Sejumlah',()=>{d.text(V,y+6,rp(e.jml),14,{b:1});const L2=wrapT(cap(say(e.jml))+' rupiah',mw,9.5,0);L2.forEach((t2,q)=>d.text(V,y+22+q*12,t2,9.5,{i:1,c:[.3,.3,.3]}));return 24+L2.length*12},1);
- row('Untuk',()=>{const L2=wrapT(c.title+(cc?' - cicilan ke-'+(i+1):''),mw,10,0);L2.forEach((t2,q)=>d.text(V,y+q*13,t2,10));return L2.length*13});
- if(cc&&due>0){row('Total tagihan',()=>{d.text(V,y,rp(due),10);return 13});row('Terbayar s.d. kuitansi ini',()=>{d.text(V,y,rp(sofar),10);return 13});row('Sisa',()=>{d.text(V,y,left>0?rp(left):'LUNAS',10,{b:1});return 13})}
- const sx=W-140;d.text(sx,H-90,fmtD(e.tgl),9.5,{al:'c'});d.text(sx,H-78,'Bendahara',9.5,{al:'c'});d.line(sx-58,H-46,sx+58,H-46,.5,.3);d.text(sx,H-50,S.set.bendahara||'',9.5,{b:1,al:'c'});
- return{bytes:d.out(lg||null),fn:'kuitansi-'+kw.toLowerCase()+'-'+slug(c.who)+'.pdf'}}
+function kwData(cid){const{t,k,c}=PC,r=S[t][k],cs=cicOf(r),i=cs.findIndex(e=>e.id===cid);if(i<0)return null;const e=cs[i],due=r.due!=null?r.due:paidOf(r),sofar=sum(cs.slice(0,i+1),x=>x.jml),left=Math.max(0,due-sofar);
+ return{e,i,due,sofar,left,cc:cs.length>1||left>0,kw:'KW-'+String(e.id).slice(0,5).toUpperCase(),who:c.who,sub:c.sub,untuk:c.title,terb:cap(say(e.jml))+' rupiah',tgl:e.tgl,mt:e.mt||'',slugn:slug(c.who)}}
+async function pdfKuitansi(cid){const k=kwData(cid);if(!k)throw 0;
+ const lg=await logoJ(),W=595,H=420,d=Pdf(W,H).add(),L=44,R=W-44;d.nofoot=true;
+ d.rect(18,18,W-36,H-36,null,GR,1.6);d.rect(23,23,W-46,H-46,null,[.75,.85,.8],.5);
+ let y=38,tx=L;if(lg){const h=38,w=h*lg.w/lg.h;d.img(L,y,w,h);tx=L+w+12}
+ d.text(tx,y+16,S.set.sekolah,14,{b:1,c:GR});d.text(tx,y+30,'Bukti penerimaan pembayaran',8.5,{c:GY});
+ d.text(R,y+12,'No. kuitansi',8,{al:'r',c:GY});d.text(R,y+26,k.kw,11,{b:1,al:'r'});d.text(R,y+38,fmtD(k.tgl),8.5,{al:'r',c:GY});
+ y+=52;d.line(L,y,R,y,1.8,GR);d.line(L,y+3,R,y+3,.4,.6);y+=34;
+ d.text(W/2,y,'K U I T A N S I',16,{b:1,al:'c',c:GR});y+=30;
+ const LX=L+6,VX=170,mw=R-VX-6,row=(a,fn)=>{d.text(LX,y,a,9.5,{c:GY});d.text(VX-10,y,':',9.5,{c:GY});const h=fn();d.line(VX,y+h-9,R,y+h-9,.4,.75,[1.5,2]);y+=h+8};
+ row('Telah terima dari',()=>{const l=wrapT(k.who+' ('+k.sub+')',mw,11,1);l.forEach((t,q)=>d.text(VX,y+q*14,t,11,{b:1}));return l.length*14+4});
+ const tb=wrapT('# '+k.terb+' #',mw-16,10,0);d.text(LX,y,'Terbilang',9.5,{c:GY});d.text(VX-10,y,':',9.5,{c:GY});d.rect(VX,y-12,mw+6,tb.length*13+8,GL,null,0);tb.forEach((t,q)=>d.text(VX+8,y+q*13,t,10,{i:1}));y+=tb.length*13+16;
+ row('Untuk pembayaran',()=>{const l=wrapT(k.untuk+(k.cc?' (cicilan ke-'+(k.i+1)+')':''),mw,10.5,0);l.forEach((t,q)=>d.text(VX,y+q*13,t,10.5));return l.length*13+4});
+ if(k.mt)row('Metode',()=>{d.text(VX,y,k.mt,10.5);return 17});
+ if(k.cc&&k.due>0){d.text(LX,y,'Total tagihan  '+rp(k.due)+'   ·   Terbayar s.d. kuitansi ini  '+rp(k.sofar)+'   ·   Sisa  '+(k.left>0?rp(k.left):'0'),8.5,{c:GY});y+=14}
+ const by=H-122;d.rect(L+6,by,210,46,GL,GR,1.2);d.text(L+6+105,by+30,rp(k.e.jml)+',-',18,{b:1,al:'c',c:GR});
+ d.text(L+6,by+62,k.cc&&k.left>0?'SISA TAGIHAN '+rp(k.left):'LUNAS',9.5,{b:1,c:k.left>0&&k.cc?[.7,.35,.05]:GR});
+ const sx=R-96;d.text(sx,by-4,fmtD(k.tgl),9.5,{al:'c'});d.text(sx,by+8,'Bendahara',9.5,{al:'c'});d.line(sx-80,by+62,sx+80,by+62,.5,.3);d.text(sx,by+58,S.set.bendahara||'',9.5,{b:1,al:'c'});
+ d.text(W/2,H-32,'Dicetak dari Buku Bendahara · '+fmtDT(nowI()),7.5,{al:'c',c:[.55,.55,.55]});
+ return{bytes:d.out(lg||null),fn:'kuitansi-'+k.kw.toLowerCase()+'-'+k.slugn+'.pdf'}}
 async function cicDown(cid){try{const q=await pdfKuitansi(cid);dl(q.bytes,q.fn,'application/pdf','Kuitansi diunduh')}catch(e){console.error(e);toast('Gagal membuat PDF kuitansi')}}
 async function expPdf(){try{const r=rep();dl(await pdfLaporan(r),r.fn+'.pdf','application/pdf','Laporan PDF diunduh')}catch(e){console.error(e);toast('Gagal membuat PDF laporan')}}
 const unduhSiswa=sid=>{XP={j:'siswa',ym:ymNow(),ta:S.set.ta,sm:S.set.sem===2?2:1,ss:S.set.sem,sid,kid:''};expPdf()};
@@ -721,10 +750,11 @@ VW.lap=()=>{const{ms,rows}=lapData(),ti=sum(rows,r=>r.i),tn=sum(rows,r=>r.n);
  const cat=(()=>{const o={};S.trx.filter(t=>t.jenis==='in'&&ms.includes(t.tgl.slice(0,7))).forEach(t=>o[t.kat]=(o[t.kat]||0)+t.jml);return Object.entries(o).sort((a,b)=>b[1]-a[1])})();
  const cb=L=>{const t=sum(L,x=>x[1]);return L.length?L.map(([k,v])=>`<div class="cb"><div><span>${esc(k)}</span><b>${rp(v)}</b></div><div class="pg"><i style="--w:${v/t}"></i></div></div>`).join(''):'<small>Belum ada data</small>'};
  return `<div class="hd"><h1>Laporan</h1>${perNav()}</div><div class="row wrap"><button class="btn g" onclick="csv()">Salin CSV</button><button class="btn p" onclick="printLap()">Cetak</button><button class="btn p" onclick="expM()">Ekspor pembayaran</button></div>
+ <div class="cards"><div class="card hero"><small>Total uang masuk</small><div class="big">${rp(ti)}</div></div><div class="card"><small>Jumlah pembayaran</small><div class="big">${tn}×</div></div></div>
  <div class="card p0" id="rep"><div class="tbl"><table><thead><tr><th>Bulan</th><th class="r">Pembayaran</th><th class="r">Uang masuk</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${BL[+r.m.slice(5)-1]} ${r.m.slice(0,4)}</td><td class="r mu">${r.n}×</td><td class="r ok">${rp(r.i)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="r"><b>${tn}×</b></td><td class="r ok"><b>${rp(ti)}</b></td></tr></tbody></table></div></div>
  <div class="card"><h3>Uang masuk per jenis pembayaran</h3>${cb(cat)}</div>`};
 const csv=()=>{const{rows}=lapData();copyText(['Bulan,Pembayaran,Uang masuk',...rows.map(r=>`${mLabel(r.m)},${r.n},${r.i}`),`Total,${sum(rows,r=>r.n)},${sum(rows,r=>r.i)}`].join('\n'),'CSV tersalin')};
-const printLap=()=>pr(`<img src="${LOGO}" alt="" style="display:block;margin:0 auto 6px;height:64px"><h2 style="text-align:center">LAPORAN UANG MASUK</h2><p style="text-align:center">${esc(S.set.sekolah)} · TA ${labelP()}</p>${$('#rep').innerHTML}<div class="sg">Bendahara<br><br><br><b>${esc(S.set.bendahara||'………………')}</b></div>`);
+const printLap=()=>{const{rows}=lapData(),ti=sum(rows,r=>r.i),tn=sum(rows,r=>r.n);pr(PCSS+`<style>@page{size:A4 portrait;margin:14mm}</style>${kopHTML('Laporan keuangan · TA '+labelP())}<h2 class="jd">LAPORAN UANG MASUK</h2><p class="sb">${esc(S.set.sekolah)} · TA ${labelP()}</p>${statHTML([['Total uang masuk',rp(ti)],['Jumlah pembayaran',tn+'×']])}${$('#rep').innerHTML}${ttdHTML()}<div class="ft">${esc(stamp())}</div>`)};
 /* LAPORAN PEMBAYARAN (ekspor) */
 const who=()=>ME?(ME.nama||ME.user||''):'',nowI=()=>new Date().toISOString();
 const fmtDT=i=>{if(!i)return'';const d=new Date(i);if(isNaN(d))return'';const l=new Date(d-d.getTimezoneOffset()*6e4).toISOString();return fmtD(l.slice(0,10))+' '+l.slice(11,16)};
@@ -792,13 +822,14 @@ async function expXlsx(){if(!window.XLSX)return toast('Pustaka Excel belum termu
  await dl(XLSX.write(w,{type:'array',bookType:'xlsx'}),r.fn+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','Excel siap disimpan')}
 async function expCsv(){const r=rep(),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',t=[[r.title],[r.sub],[stamp()],...(r.kv||[]),[],r.C.map(c=>c[0]),...r.R.map((x,i)=>r.C.map(c=>c[1](x,i))),r.C.map((c,i)=>i?c[2]==='S'?r.total:'':'TOTAL'),...r.sec.flatMap(s=>[[],[s.t],s.h,...s.rows])].map(a=>a.map(q).join(',')).join('\r\n');
  await dl(new TextEncoder().encode('\ufeff'+t),r.fn+'.csv','text/csv;charset=utf-8','CSV siap disimpan')}
-function expPrint(){const r=rep(),det=`<h4 class="sh">Rincian pembayaran diterima</h4>${rTbl(r)}`;pr(`<style>@page{size:A4 landscape;margin:12mm}#pr table{font-size:10.5px}#pr td,#pr th{white-space:normal!important;padding:4px 6px!important}#pr .r{text-align:right!important}</style><img src="${LOGO}" alt="" style="display:block;margin:0 auto 6px;height:64px"><h2 style="text-align:center">${esc(r.title.toUpperCase())}</h2><p style="text-align:center">${esc(S.set.sekolah)}<br>${esc(r.sub)}</p>${r.sis?kvT(r)+secs(r)+det:rTbl(r)+secs(r)}<p style="font-size:11px;margin-top:12px">${esc(stamp())}</p><div class="sg">Bendahara<br><br><br><b>${esc(S.set.bendahara||'………………')}</b></div>`)}
+function expPrint(){const r=rep(),kv=(r.kv?[['Jumlah transaksi',r.R.length],...r.kv.map(([a,v])=>[a,rp(v)])]:[['Jumlah transaksi',r.R.length],['Total diterima',rp(r.total)]]),det=`<h4 class="sh">Rincian pembayaran diterima</h4>${rTbl(r)}`;
+ pr(PCSS+`<style>@page{size:A4 landscape;margin:12mm}#pr table{font-size:10px}</style>${kopHTML(esc(r.title))}<h2 class="jd">${esc(r.title.toUpperCase())}</h2><p class="sb">${esc(r.sub)}</p>${statHTML(kv)}${r.sis?secs(r)+det:det+secs(r)}${ttdHTML()}<div class="ft">${esc(stamp())}</div>`)}
 /* PENGATURAN */
 const SI={user:'M12 12a4 4 0 100-8 4 4 0 000 8M4 21c0-4 3.6-6 8-6s8 2 8 6',lock:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',out:'M9 4H5v16h4M16 8l4 4-4 4M20 12H9',file:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',clock:'M12 7v5l3 2M21 12a9 9 0 11-3-6.7M21 4v5h-5',down:'M12 4v11M7 11l5 5 5-5M5 20h14',up:'M12 16V5M7 9l5-5 5 5M5 20h14',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',phone:'M7 3h10v18H7zM11 18h2'};
 const sr=(i,t,d,fn,c='')=>`<button class="sr ${c}" onclick="${fn}"><span class="ico"><svg viewBox="0 0 24 24"><path d="${SI[i]}"/></svg></span><span class="tx"><b>${t}</b>${d?`<small>${d}</small>`:''}</span></button>`;
 VW.set=()=>{const ic=instCard(),nm=ME?ME.nama||ME.user:'';
 return `<div class="hd"><h1>Pengaturan</h1></div>
-<div class="card"><h3>Profil sekolah</h3>${fld('Nama sekolah','s_n',S.set.sekolah,'text','oninput="S.set.sekolah=this.value;brand()" onchange="save()" autocomplete="off"')}${fld('Nama bendahara','s_b',S.set.bendahara,'text','oninput="S.set.bendahara=this.value" onchange="S.set.bendahara=this.value.trim();save()" autocomplete="name"')}<small>Nama ini tampil di kuitansi, slip gaji, dan laporan cetak.</small></div>
+<div class="card"><h3>Profil sekolah</h3>${fld('Nama sekolah','s_n',S.set.sekolah,'text','oninput="S.set.sekolah=this.value;brand()" onchange="save()" autocomplete="off"')}${fld('Nama bendahara','s_b',S.set.bendahara,'text','oninput="S.set.bendahara=this.value" onchange="S.set.bendahara=this.value.trim();save()" autocomplete="name"')}${fld('Nama kepala sekolah (opsional)','s_k',S.set.kepsek,'text','oninput="S.set.kepsek=this.value" onchange="S.set.kepsek=this.value.trim();save()" autocomplete="off"')}<small>Nama ini tampil di kuitansi, slip gaji, dan laporan cetak.</small></div>
 <div class="card"><h3>Periode & tampilan</h3><div class="f"><span>Tahun ajaran & semester aktif</span>${perNav()}<small>Menentukan data yang tampil di SPP dan Laporan. Berlaku hanya di perangkat ini.</small></div><div class="f" style="margin:0"><span>Tema</span><div class="seg" style="align-self:flex-start">${[['auto','Otomatis'],['light','Terang'],['dark','Gelap']].map(([k,t])=>`<button class="sb ${T()===k?'on':''}" onclick="setTema('${k}')">${t}</button>`).join('')}</div></div></div>
 <div class="card"><h3>Akun</h3><div class="acct"><div class="av">${esc((nm[0]||'?').toUpperCase())}</div><div class="tx"><b>${esc(nm)}</b><small>@${esc(ME?ME.user:'')} · ${esc(UNITS[UNIT]||'')}</small><small id="sy2">${syncText()}</small></div></div>${sr('user','Ubah nama & username','','profM()')}${sr('lock','Ubah password','','pwM()')}${sr('shield','Kode pemulihan baru','Dipakai jika lupa password','codeM()')}${sr('out','Keluar','','lock()','d')}</div>
 <div class="card"><h3>Data & laporan</h3>${sr('file','Ekspor laporan pembayaran','Per bulan, semester, tahun ajaran, atau per siswa','expM()')}${sr('clock','Riwayat perubahan','Siapa mengubah apa dan kapan','openLog()')}${sr('down','Cadangkan data','Simpan salinan ke file','backup()')}${sr('up','Pulihkan dari cadangan','Dari file atau teks cadangan','restore()')}</div>
