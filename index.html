@@ -68,8 +68,8 @@ tbody tr{transition:background .3s var(--e)}
 .tr{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--ln);transition:background .3s}
 .tr:first-of-type{border-top:0}.tr.k{cursor:pointer}
 .tr .g{flex:1;min-width:0}.tr .g b{font-weight:600;overflow-wrap:anywhere}
-.dot{width:10px;height:10px;border-radius:50%;flex:none}.dot.in{background:var(--ok)}.dot.out{background:var(--no)}
-.amt{white-space:nowrap}.amt.in{color:var(--ok)}.amt.out{color:var(--no)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}.dot.j-in{background:var(--ok)}.dot.j-out{background:var(--no)}
+.amt{white-space:nowrap}.amt.j-in{color:var(--ok)}.amt.j-out{color:var(--no)}
 .tag{font-size:11px;background:var(--as);color:var(--ac);padding:2px 8px;border-radius:99px;margin-left:6px;font-weight:600}
 .badge{font-size:12px;padding:4px 10px;border-radius:99px;font-weight:600}.badge.ok{background:var(--oks)}.badge.no{background:var(--nos)}
 .pg{height:8px;border-radius:99px;background:var(--ln);overflow:hidden}
@@ -377,7 +377,7 @@ const filBar=al=>`<div class="bar2"><input class="in" placeholder="Cari nama…"
 function fil(sp){const q=ui.q.toLowerCase(),ta=S.set.ta,ms=monthsP(),kk=s=>sp?kidAt(s,ta):s.kid;
  return S.siswa.filter(s=>{if(sp){if(!ms.some(m=>act(s,m)))return false}else if(ui.kelas==='__l'?!s.lulus:s.lulus)return false;
  if(ui.kelas&&ui.kelas!=='__l'&&kk(s)!==ui.kelas)return false;return !q||(s.nama+(s.nis||'')).toLowerCase().includes(q)}).sort((a,b)=>ko(kk(a))-ko(kk(b))||a.nama.localeCompare(b.nama))}
-const trow=t=>`<div class="tr k" onclick="trxOpen('${t.id}')"><i class="dot ${t.jenis}"></i><div class="g"><b>${esc(t.ket||t.kat)}</b>${t.ref?'<span class="tag">otomatis</span>':''}<small>${fmtD(t.tgl)} · ${esc(t.kat)}</small></div><b class="amt ${t.jenis}">${t.jenis==='in'?'+':'−'}${rp(t.jml)}</b></div>`;
+const trow=t=>`<div class="tr k" onclick="trxOpen('${t.id}')"><i class="dot j-${t.jenis}"></i><div class="g"><b>${esc(t.ket||t.kat)}</b>${t.ref?'<span class="tag">otomatis</span>':''}<small>${fmtD(t.tgl)} · ${esc(t.kat)}</small></div><b class="amt j-${t.jenis}">${t.jenis==='in'?'+':'−'}${rp(t.jml)}</b></div>`;
 /* ===== VIEWS ===== */
 const VW={},LS={spp:()=>sppList(),siswa:()=>siswaList()};
 VW.home=()=>{const ym=ymNow(),mi=inM(ym).filter(t=>t.jenis==='in'),mta=months(taOf(ym));
@@ -580,7 +580,10 @@ function siswaForm(id){if(!S.kelas.length)return toast('Buat daftar kelas dulu')
  [['Batal','g'],['Simpan','p',()=>{const n=$('#f_n').value.trim().replace(/\s+/g,' ');if(!n){toast('Isi nama lengkap');return false}
  const ring=$$('.rgrow').map(r=>({i:$('.rgi',r).value,t:$('.rgt',r).value,v:nv($('.rgv',r)),a:$('.rga',r).value.trim()})).filter(x=>x.v>0);if(ring.some(x=>x.t==='p'&&x.v>100)){toast('Persen maksimal 100');return false}
  const o={nama:n,kid:$('#f_k').value,nis:$('#f_i').value.trim(),spp:$('#f_s').value.trim()===''?null:nv('#f_s'),mulai:$('#f_m').value,ring};id?Object.assign(s,o):S.siswa.push({id:uid(),...o});save();render();toast('Tersimpan')}]])}
-const delS=id=>ask('Hapus siswa ini? Riwayat pembayaran yang sudah tercatat tidak berubah.',()=>{S.siswa=S.siswa.filter(x=>x.id!==id);save();render()});
+const payOf=id=>{const sk=Object.keys(S.spp).filter(k=>k.startsWith(id+'|')),bkk=Object.keys(S.bayar).filter(k=>k.includes('|'+id+'|')||k.endsWith('|'+id)||k.startsWith(id+'|')),pre=sk.map(k=>'spp:'+k).concat(bkk.map(k=>'bayar:'+k)),tx=S.trx.filter(t=>t.ref&&pre.some(p=>t.ref===p||t.ref.startsWith(p+'#')));return{sk,bkk,tx,jml:sum(tx,t=>t.jml)}};
+const delS=id=>{const P=payOf(id),rm=del=>{if(del){P.sk.forEach(k=>delete S.spp[k]);P.bkk.forEach(k=>delete S.bayar[k]);const ids=new Set(P.tx.map(t=>t.id));S.trx=S.trx.filter(t=>!ids.has(t.id))}S.siswa=S.siswa.filter(x=>x.id!==id);save();render()};
+ if(!P.tx.length)return ask('Hapus siswa ini?',()=>rm(false));
+ modal('Hapus siswa',`<p>Siswa ini punya <b>${P.tx.length}</b> catatan pembayaran (${rp(P.jml)}). Mau diapakan?</p><small>Jika hanya siswa yang dihapus, uang masuk tetap tercatat di kas dan Beranda.</small>`,[['Batal','g'],['Hapus siswa saja','g',()=>rm(false)],['Hapus beserta pembayaran','d',()=>rm(true)]])};
 /* impor excel */
 let IMP=[];
 function importM(){if(!S.kelas.length)return toast('Buat daftar kelas dulu');
@@ -710,7 +713,8 @@ async function loadLog(reset){if(!sb||!UNIT)return;const f=LOGG[ui.logf],from=re
 const setLogF=k=>{ui.logf=k;ui.log=[];ui.logEnd=false;ui.logErr='';render()},openLog=()=>{ui.log=[];ui.logEnd=false;ui.logErr='';go('log')};
 VW.log=()=>{setTimeout(()=>loadLog(true),0);return `<div class="hd"><div class="row" style="gap:6px"><button class="ic" onclick="go('set')">‹</button><h1>Riwayat perubahan</h1></div></div><div class="pills">${Object.entries(LOGL).map(([k,t])=>`<button class="pl ${ui.logf===k?'on':''}" onclick="setLogF('${k}')">${t}</button>`).join('')}</div><div id="lgx">${logHTML()}</div>`};
 /* KAS */
-const trxOpen=id=>{const t=S.trx.find(x=>x.id===id);if(!t)return;t.ref?toast('Otomatis dari pembayaran siswa — ubah lewat menu Pembayaran'):ask('Hapus catatan uang masuk ini?',()=>{S.trx=S.trx.filter(x=>x.id!==id);save();render();toast('Dihapus')})};
+const orphan=t=>{const r=t.ref||'',m=/^spp:([^|]+)\|/.exec(r)||/^bayar:[^|]+\|([^|]+)\|/.exec(r);return !!m&&!S.siswa.some(x=>x.id===m[1])};
+const trxOpen=id=>{const t=S.trx.find(x=>x.id===id);if(!t)return;t.ref&&!orphan(t)?toast('Otomatis dari pembayaran siswa — ubah lewat menu Pembayaran'):ask('Hapus catatan uang masuk ini?',()=>{S.trx=S.trx.filter(x=>x.id!==id);if(t.ref&&t.ref.startsWith('spp:')){const k=t.ref.slice(4).split('#')[0];if(S.spp[k]){const c=(S.spp[k].cic||[]).filter(x=>x.id!==id);c.length?(S.spp[k].cic=c,S.spp[k].jml=sum(c,x=>x.jml)):delete S.spp[k]}}save();render();toast('Dihapus')})};
 /* LAPORAN */
 function lapData(){const ms=monthsP();return{ms,rows:ms.map(m=>{const L=inM(m).filter(t=>t.jenis==='in');return{m,i:sum(L,t=>t.jml),n:L.length}})}}
 VW.lap=()=>{const{ms,rows}=lapData(),ti=sum(rows,r=>r.i),tn=sum(rows,r=>r.n);
