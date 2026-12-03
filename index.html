@@ -437,7 +437,7 @@ let PC=null;
 const qk=(tot,id)=>tot>0?`<div class="row wrap" style="margin:-4px 0 14px"><button class="fc" type="button" onclick="sv($('#${id}'),${tot})">Penuh</button><button class="fc" type="button" onclick="sv($('#${id}'),${Math.round(tot/2)})">½</button><button class="fc" type="button" onclick="sv($('#${id}'),${Math.round(tot/4)})">¼</button></div>`:'';
 function payM(t,k,c){PC={t,k,c};const r=S[t][k],x=stOf(r,c.due),cs=cicOf(r);
  if(r){const lb=i=>cs.length===1?'Pembayaran':(i===cs.length-1&&x.left<=0?'Pelunasan':'Cicilan ke-'+(i+1));
-  const hist=cs.map((e,i)=>`<div class="tr"><div class="g"><b>${lb(i)}</b><small>Diterima: ${fmtD(e.tgl)}</small><small>${e.cat?'Dicatat: '+fmtDT(e.cat)+(e.by?' · '+esc(e.by):''):'Dicatat: data lama (sebelum fitur ini)'}${e.mt?' · '+esc(e.mt):''}</small>${e.nt?'<small>'+esc(e.nt)+'</small>':''}</div><b>${rp(e.jml)}</b><button class="btn g sm" onclick="cicPrint('${e.id}')">Cetak</button><button class="ic" onclick="cicDel('${e.id}')">×</button></div>`).join('');
+  const hist=cs.map((e,i)=>`<div class="tr"><div class="g"><b>${lb(i)}</b><small>Diterima: ${fmtD(e.tgl)}</small><small>${e.cat?'Dicatat: '+fmtDT(e.cat)+(e.by?' · '+esc(e.by):''):'Dicatat: data lama (sebelum fitur ini)'}${e.mt?' · '+esc(e.mt):''}</small>${e.nt?'<small>'+esc(e.nt)+'</small>':''}</div><b>${rp(e.jml)}</b><button class="btn g sm" onclick="cicDown('${e.id}')">Unduh</button><button class="ic" onclick="cicDel('${e.id}')">×</button></div>`).join('');
   const body=`<p class="who"><b>${esc(c.who)}</b> · ${esc(c.sub)}</p><div class="sumbox"><div><span>Tagihan</span><b>${rp(x.due)}</b></div><div><span>Terbayar</span><b class="ok">${rp(x.p)}</b></div><div class="net"><span>Sisa</span><b style="color:var(--${x.left>0?'no':'ok'})">${x.left>0?rp(x.left):'Lunas'}</b></div></div><div class="pg" style="margin-top:12px"><i style="--w:${x.due?Math.min(1,x.p/x.due):1}"></i></div><h4 class="sh">Riwayat pembayaran</h4>${hist}`+(x.left>0?`<h4 class="sh">Tambah cicilan</h4>`+fld('Tanggal pembayaran diterima','c_d',today(),'date')+rpf('Jumlah','c_j',x.left)+qk(x.left,'c_j')+mtF('c'):'');
   return modal(esc(c.title),body,[['Batalkan semua','d',()=>{unpay(t,k);toast('Pembayaran dibatalkan')}],...(x.left>0?[['Tambah cicilan','p',()=>{const j=nv('#c_j'),d=$('#c_d').value;if(!(j>0)||!d){toast('Isi tanggal dan jumlah');return false}addCic(t,k,c,j,d,{mt:$('#c_m').value,nt:$('#c_t').value.trim()});save();render();toast(j>=x.left?'Lunas':'Cicilan tercatat');payM(t,k,c);return false}]]:[['Tutup','g']])])}
  const fr=c.multi?c.multi():[],rem=fr.length;
@@ -453,7 +453,7 @@ function sppM(sid,ym){const s=S.siswa.find(x=>x.id===sid);if(!s)return;const c=s
 function bayarM(iid,sid,pk){const it=S.tagihan.find(x=>x.id===iid),s=S.siswa.find(x=>x.id===sid);if(!it||!s)return;const p=per(it,S.set.ta).find(x=>x.k===pk);if(!p)return;payM('bayar',bk(it,s,p),{title:it.nama+' – '+p.l,who:s.nama,sub:kn(s),due:itNet(it,s),kat:it.nama,ket:it.nama+' ('+p.l+') – '+s.nama,open:"catatM('"+sid+"','"+iid+"','"+pk+"')"})}
 const itemName=i=>i==='spp'?'SPP':(S.tagihan.find(t=>t.id===i)||{nama:'?'}).nama;
 function owM(sid){const s=S.siswa.find(x=>x.id===sid);if(!s)return;const o=owe(s),k=kls(s.kid),kd=kindOf(o);
- modal(esc(s.nama),`<small style="margin:-4px 0 14px">${esc(k?k.nama:'–')}${k&&k.wali?' · Wali kelas: '+esc(k.wali):''}</small><div style="margin-bottom:14px">${kd==='good'?'<span class="st2 good">✓ Semua lunas</span>':chip(kd,o.total)}</div><div class="cb"><div><span>Pembayaran lunas</span><b>${o.paid}/${o.due}</b></div><div class="pg"><i style="--w:${o.due?o.paid/o.due:0}"></i></div></div>${o.L.length?`<h4 class="sh">Sisa tagihan</h4><div class="kv">${o.L.map(x=>`<span>${esc(x.name)} · ${x.n}×</span><b class="no">${rp(x.amt)}</b>`).join('')}</div>`:''}${(s.ring||[]).length?`<h4 class="sh">Keringanan</h4><div class="kv">${s.ring.map(r=>`<span>${esc(itemName(r.i))}${r.a?' · '+esc(r.a):''}</span><b class="ok">−${r.t==='p'?r.v+'%':rp(r.v)}</b>`).join('')}</div>`:''}`,[['Tutup','g'],['Ekspor riwayat','p',()=>{expM('siswa',sid);return false}]])}
+ modal(esc(s.nama),`<small style="margin:-4px 0 14px">${esc(k?k.nama:'–')}${k&&k.wali?' · Wali kelas: '+esc(k.wali):''}</small><div style="margin-bottom:14px">${kd==='good'?'<span class="st2 good">✓ Semua lunas</span>':chip(kd,o.total)}</div><div class="cb"><div><span>Pembayaran lunas</span><b>${o.paid}/${o.due}</b></div><div class="pg"><i style="--w:${o.due?o.paid/o.due:0}"></i></div></div>${o.L.length?`<h4 class="sh">Sisa tagihan</h4><div class="kv">${o.L.map(x=>`<span>${esc(x.name)} · ${x.n}×</span><b class="no">${rp(x.amt)}</b>`).join('')}</div>`:''}${(s.ring||[]).length?`<h4 class="sh">Keringanan</h4><div class="kv">${s.ring.map(r=>`<span>${esc(itemName(r.i))}${r.a?' · '+esc(r.a):''}</span><b class="ok">−${r.t==='p'?r.v+'%':rp(r.v)}</b>`).join('')}</div>`:''}`,[['Tutup','g'],['Ekspor riwayat','g',()=>{expM('siswa',sid);return false}],['Unduh laporan','p',()=>{unduhSiswa(sid);return false}]])}
 /* ===== CATAT PEMBAYARAN SISWA — pilih bulan, total otomatis ===== */
 let CT=null;
 const ctSiswa=()=>S.siswa.filter(s=>!s.lulus).sort((a,b)=>ko(a.kid)-ko(b.kid)||a.nama.localeCompare(b.nama));
@@ -506,6 +506,67 @@ function ctSave(){const s=S.siswa.find(x=>x.id===CT.sid);if(!s){toast('Pilih sis
  const xx={mt:$('#ct_m').value,nt:$('#ct_t').value.trim()};let rem=jml;
  L.forEach(({p,t})=>{const pay=jum>0?Math.min(rem,t.left):rem;if(pay>0){addCic(p.t,p.key,ctCtx(s,p),pay,d,xx);rem-=pay}});
  const n=L.length;save();render();toast('Tercatat'+(n>1?' · '+n+(CT.item==='spp'?' bulan':' periode'):'')+' · '+rp(jml))}
+/* ===== v12: unduh PDF (laporan per siswa & kuitansi), tanpa pustaka tambahan ===== */
+const _cv=document.createElement('canvas').getContext('2d');
+const nz=v=>String(v==null?'':v).replace(/\u00a0/g,' ').replace(/−/g,'-');
+const tw=(v,z,b)=>{_cv.font=(b?'bold ':'')+z+'px Arial,Helvetica,sans-serif';return _cv.measureText(nz(v)).width};
+const WA={'–':0x96,'—':0x97,'…':0x85,'‘':0x91,'’':0x92,'“':0x93,'”':0x94,'•':0x95};
+const pe=v=>nz(v).split('').map(ch=>{const c=ch.charCodeAt(0);return c<32?' ':String.fromCharCode(WA[ch]!=null?WA[ch]:c<256?c:63)}).join('').replace(/[\\()]/g,'\\$&');
+function wrapT(v,mw,z,b){const out=[];let cur='';nz(v).split(' ').forEach(w=>{const t=cur?cur+' '+w:w;if(tw(t,z,b)<=mw){cur=t;return}if(cur)out.push(cur);while(tw(w,z,b)>mw&&w.length>1){let k=w.length;while(k>1&&tw(w.slice(0,k),z,b)>mw)k--;out.push(w.slice(0,k));w=w.slice(k)}cur=w});out.push(cur);return out}
+function Pdf(W,H){const P=[];let cur=null;const f=n=>n.toFixed(2),o={W,H,
+ add(){cur=[];P.push(cur);return o},
+ text(x,y,v,z=10,q={}){v=nz(v);const w=tw(v,z,q.b);if(q.al==='r')x-=w;else if(q.al==='c')x-=w/2;const c=q.c||[0,0,0];cur.push(`BT /${q.b?'F2':q.i?'F3':'F1'} ${z} Tf ${c.join(' ')} rg ${f(x)} ${f(H-y)} Td (${pe(v)}) Tj ET`)},
+ line(x1,y1,x2,y2,w=.5,g=.8){cur.push(`${w} w ${g} G ${f(x1)} ${f(H-y1)} m ${f(x2)} ${f(H-y2)} l S`)},
+ rect(x,y,w,h,fill,stroke,lw=.6){cur.push(`${fill!=null?fill+' g ':''}${stroke!=null?stroke+' G ':''}${lw} w ${f(x)} ${f(H-y-h)} ${f(w)} ${f(h)} re ${fill!=null&&stroke!=null?'B':fill!=null?'f':'S'}`)},
+ img(x,y,w,h){cur.push(`q ${f(w)} 0 0 ${f(h)} ${f(x)} ${f(H-y-h)} cm /Im1 Do Q`)},
+ out(img){let b='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const offs=[],n=P.length,add=body=>{offs.push(b.length);b+=offs.length+' 0 obj\n'+body+'\nendobj\n'};
+  add('<</Type/Catalog/Pages 2 0 R>>');add(`<</Type/Pages/Kids[${P.map((_,i)=>(7+i*2)+' 0 R').join(' ')}]/Count ${n}>>`);
+  ['Helvetica','Helvetica-Bold','Helvetica-Oblique'].forEach(x=>add(`<</Type/Font/Subtype/Type1/BaseFont/${x}/Encoding/WinAnsiEncoding>>`));
+  add(img?`<</Type/XObject/Subtype/Image/Width ${img.w}/Height ${img.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.d.length}>>\nstream\n${img.d}\nendstream`:'null');
+  P.forEach((pg,i)=>{const ft=`Halaman ${i+1} dari ${n}`,c=pg.join('\n')+`\nBT /F1 8 Tf .5 .5 .5 rg ${f(W-36-tw(ft,8))} 20 Td (${pe(ft)}) Tj ET`;
+   add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R/F3 5 0 R>>${img?'/XObject<</Im1 6 0 R>>':''}>>/Contents ${8+i*2} 0 R>>`);add(`<</Length ${c.length}>>\nstream\n${c}\nendstream`)});
+  const x=b.length;b+=`xref\n0 ${offs.length+1}\n0000000000 65535 f \n`+offs.map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${offs.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
+  return Uint8Array.from(b,ch=>ch.charCodeAt(0)&255)}};return o}
+let _lj=null;
+async function logoJ(){if(_lj!==null)return _lj;try{const im=new Image();await new Promise((a,e)=>{im.onload=a;im.onerror=e;im.src=LOGO});const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);_lj={w:c.width,h:c.height,d:atob(c.toDataURL('image/jpeg',.92).split(',')[1])}}catch(e){_lj=false}return _lj}
+/* tabel dengan lebar kolom otomatis, teks membungkus, header diulang tiap halaman */
+function pdfTable(d,y,cols,rows,bold){const L=36,AV=d.W-72,z=8,pd=4,lh=10.5;
+ const nat=cols.map((c,i)=>Math.max(24,Math.min(170,Math.max(tw(c.h,z,1),...rows.map(r=>tw(r[i],z)))+pd*2))),tot=nat.reduce((a,b)=>a+b,0),W=nat.map(w=>w*AV/tot),X=[];W.reduce((a,w,i)=>(X[i]=a,a+w),L);
+ const head=()=>{const L2=cols.map((c,i)=>wrapT(c.h,W[i]-pd*2,z,1)),h=Math.max(...L2.map(a=>a.length))*lh+6;d.rect(L,y,AV,h,.93,.8,.5);L2.forEach((a,i)=>a.forEach((t,k)=>d.text(cols[i].r?X[i]+W[i]-pd:X[i]+pd,y+3+lh*(k+1)-2.5,t,z,{b:1,al:cols[i].r?'r':'l'})));y+=h};
+ head();rows.forEach((r,ri)=>{const L2=r.map((v,i)=>wrapT(v,W[i]-pd*2,z,ri===bold)),h=Math.max(...L2.map(a=>a.length))*lh+6;
+  if(y+h>d.H-46){d.add();y=36;head()}
+  L2.forEach((a,i)=>a.forEach((t,k)=>d.text(cols[i].r?X[i]+W[i]-pd:X[i]+pd,y+3+lh*(k+1)-2.5,t,z,{b:ri===bold,al:cols[i].r?'r':'l'})));y+=h;d.line(L,y,L+AV,y,.4,.88)});return y}
+async function pdfLaporan(r){const lg=await logoJ(),d=Pdf(842,595).add(),L=36,cx=421;let y=34;
+ if(lg){const h=44,w=h*lg.w/lg.h;d.img(cx-w/2,y,w,h);y+=h+8}
+ d.text(cx,y+12,r.title.toUpperCase(),14,{b:1,al:'c'});y+=28;d.text(cx,y,S.set.sekolah,10,{al:'c'});y+=13;d.text(cx,y,r.sub,9,{al:'c',c:[.35,.35,.35]});y+=22;
+ const kv=r.kv?[['Jumlah transaksi',r.R.length],...r.kv]:[['Jumlah transaksi',r.R.length],['Total diterima',r.total]];
+ kv.forEach(([a,v],i)=>{d.text(L,y,a,9.5);d.text(L+200,y,i===0?String(v):rp(v),9.5,{b:1,al:'r'});y+=14});y+=6;
+ const need=h=>{if(y>d.H-h){d.add();y=36}},
+ detail=()=>{need(100);d.text(L,y,r.sis?'Rincian pembayaran diterima':'Rincian pembayaran',10.5,{b:1});y+=8;
+  if(!r.R.length){d.text(L,y+14,'Tidak ada pembayaran pada periode ini',9,{c:[.4,.4,.4]});y+=26;return}
+  const rows=r.R.map((x,i)=>r.C.map(c=>c[2]?rp(c[1](x,i)):String(c[1](x,i))));rows.push(r.C.map((c,i)=>i?(c[2]==='S'?rp(r.total):''):'Total'));
+  y=pdfTable(d,y,r.C.map(c=>({h:c[0],r:!!c[2]})),rows,rows.length-1)+14},
+ secs=()=>r.sec.forEach(s=>{need(90);const M=s.m||[2],LF=s.lf||[],ra=i=>i&&!LF.includes(i);d.text(L,y,s.t,10.5,{b:1});y+=8;
+  y=pdfTable(d,y,s.h.map((h,i)=>({h,r:!!ra(i)})),s.rows.map(w=>w.map((v,i)=>M.includes(i)&&typeof v==='number'?rp(v):v)),-1)+14});
+ r.sis?(secs(),detail()):(detail(),secs());
+ need(110);y+=10;d.text(L,y,stamp(),8,{c:[.4,.4,.4]});const sx=d.W-150;d.text(sx,y,'Bendahara',9.5,{al:'c'});d.line(sx-60,y+56,sx+60,y+56,.5,.3);d.text(sx,y+52,S.set.bendahara||'',9.5,{b:1,al:'c'});
+ return d.out(lg||null)}
+async function pdfKuitansi(cid){const{t,k,c}=PC,r=S[t][k],cs=cicOf(r),i=cs.findIndex(e=>e.id===cid);if(i<0)throw 0;
+ const e=cs[i],due=r.due!=null?r.due:paidOf(r),sofar=sum(cs.slice(0,i+1),x=>x.jml),left=Math.max(0,due-sofar),cc=cs.length>1||left>0,kw='KW-'+String(e.id).slice(0,5).toUpperCase(),lg=await logoJ(),W=595,H=420,d=Pdf(W,H).add();
+ d.rect(22,22,W-44,H-44,null,.6,.8);let y=40;
+ if(lg){const h=40,w=h*lg.w/lg.h;d.img(W/2-w/2,y,w,h);y+=h+6}
+ d.text(W/2,y+12,'KUITANSI',16,{b:1,al:'c'});y+=28;d.text(W/2,y,S.set.sekolah,10,{al:'c'});y+=12;d.line(48,y,W-48,y,.6,.6);y+=18;
+ const X=64,V=190,mw=W-48-V-10,row=(a,fn,big)=>{if(row.n++)d.line(X,y-10,W-48,y-10,.4,.9);d.text(X,y,a,10,{c:[.35,.35,.35]});const h=fn(y);y+=h+(big?10:12)};row.n=0;
+ row('No.',()=>{d.text(V,y,kw,10);return 13});
+ row('Diterima dari',()=>{const L2=wrapT(c.who+' ('+c.sub+')',mw,10,0);L2.forEach((t2,q)=>d.text(V,y+q*13,t2,10));return L2.length*13});
+ row('Sejumlah',()=>{d.text(V,y+6,rp(e.jml),14,{b:1});const L2=wrapT(cap(say(e.jml))+' rupiah',mw,9.5,0);L2.forEach((t2,q)=>d.text(V,y+22+q*12,t2,9.5,{i:1,c:[.3,.3,.3]}));return 24+L2.length*12},1);
+ row('Untuk',()=>{const L2=wrapT(c.title+(cc?' - cicilan ke-'+(i+1):''),mw,10,0);L2.forEach((t2,q)=>d.text(V,y+q*13,t2,10));return L2.length*13});
+ if(cc&&due>0){row('Total tagihan',()=>{d.text(V,y,rp(due),10);return 13});row('Terbayar s.d. kuitansi ini',()=>{d.text(V,y,rp(sofar),10);return 13});row('Sisa',()=>{d.text(V,y,left>0?rp(left):'LUNAS',10,{b:1});return 13})}
+ const sx=W-140;d.text(sx,H-90,fmtD(e.tgl),9.5,{al:'c'});d.text(sx,H-78,'Bendahara',9.5,{al:'c'});d.line(sx-58,H-46,sx+58,H-46,.5,.3);d.text(sx,H-50,S.set.bendahara||'',9.5,{b:1,al:'c'});
+ return{bytes:d.out(lg||null),fn:'kuitansi-'+kw.toLowerCase()+'-'+slug(c.who)+'.pdf'}}
+async function cicDown(cid){try{const q=await pdfKuitansi(cid);dl(q.bytes,q.fn,'application/pdf','Kuitansi diunduh')}catch(e){console.error(e);toast('Gagal membuat PDF kuitansi')}}
+async function expPdf(){try{const r=rep();dl(await pdfLaporan(r),r.fn+'.pdf','application/pdf','Laporan PDF diunduh')}catch(e){console.error(e);toast('Gagal membuat PDF laporan')}}
+const unduhSiswa=sid=>{XP={j:'siswa',ym:ymNow(),ta:S.set.ta,sm:S.set.sem===2?2:1,ss:S.set.sem,sid,kid:''};expPdf()};
 /* SISWA & KELAS */
 VW.siswa=()=>`<div class="hd"><h1>Siswa & Kelas</h1><div class="seg">${[['siswa','Siswa'],['kelas','Kelas'],['tagihan','Tagihan']].map(([k,t])=>`<button class="sb ${ui.stab===k?'on':''}" onclick="ui.stab='${k}';ui.q='';ui.kelas='';ui.sf='';render()">${t}</button>`).join('')}</div></div>${ui.stab==='kelas'?kelasHTML():ui.stab==='tagihan'?tagihanHTML():siswaHTML()}`;
 function siswaHTML(){if(!S.kelas.length)return empty('Buat daftar kelas dulu sebelum menambah siswa','Buat kelas',"ui.stab='kelas';render();kelasForm()");
@@ -644,7 +705,7 @@ function logHTML(){if(ui.logErr)return `<p class="er">${esc(ui.logErr)}</p>`;if(
   return hd+`<div class="tr"><div class="av2" style="--st:${a.action==='hapus'?'var(--no)':a.action==='tambah'?'var(--ok)':'var(--wa)'}">${esc(((a.actor_nama||a.actor_user||'?')[0]||'?').toUpperCase())}</div><div class="g"><b>${esc(a.actor_nama||a.actor_user||'Sistem')}</b> ${adesc(a)}<small>${tm} · ${a.action}</small></div></div>`}).join('');
  return `<div class="card">${h}</div>`+(ui.logEnd?'':'<div class="row c" style="margin-top:12px"><button class="btn g" onclick="loadLog(false)">Muat lebih banyak</button></div>')}
 async function loadLog(reset){if(!sb||!UNIT)return;const f=LOGG[ui.logf],from=reset?0:ui.log.length;
- try{let q=sb.from('gr_audit').select('id,at,actor_nama,actor_user,action,coll,rid,old,new').eq('unit',UNIT).order('at',{ascending:false}).order('id',{ascending:false}).range(from,from+49);if(f)q=q.in('coll',f);const{data,error}=await q;if(error)throw error;ui.log=reset?data:ui.log.concat(data);ui.logEnd=data.length<50;ui.logErr=''}catch(e){ui.logErr=errMsg(e)}
+ try{let q=sb.from('gr_audit').select('id,at,actor_nama,actor_user,action,coll,rid,old,new').eq('actor',OWN()).eq('unit',UNIT).order('at',{ascending:false}).order('id',{ascending:false}).range(from,from+49);if(f)q=q.in('coll',f);const{data,error}=await q;if(error)throw error;ui.log=reset?data:ui.log.concat(data);ui.logEnd=data.length<50;ui.logErr=''}catch(e){ui.logErr=errMsg(e)}
  const el=$('#lgx');if(el&&ui.v==='log')el.innerHTML=logHTML()}
 const setLogF=k=>{ui.logf=k;ui.log=[];ui.logEnd=false;ui.logErr='';render()},openLog=()=>{ui.log=[];ui.logEnd=false;ui.logErr='';go('log')};
 VW.log=()=>{setTimeout(()=>loadLog(true),0);return `<div class="hd"><div class="row" style="gap:6px"><button class="ic" onclick="go('set')">‹</button><h1>Riwayat perubahan</h1></div></div><div class="pills">${Object.entries(LOGL).map(([k,t])=>`<button class="pl ${ui.logf===k?'on':''}" onclick="setLogF('${k}')">${t}</button>`).join('')}</div><div id="lgx">${logHTML()}</div>`};
@@ -711,7 +772,7 @@ const expPrev=()=>{const r=rep(),n=`<span>Jumlah transaksi</span><b>${r.R.length
 const expUp=f=>{if(f)$('#xf').innerHTML=expCtl();$('#xp').innerHTML=expPrev()};
 function expM(j,sid){if(!S.siswa.length)return toast('Belum ada siswa');const s0=S.siswa.slice().sort((a,b)=>a.nama.localeCompare(b.nama))[0];
  XP={j:j||'bulan',ym:ymNow(),ta:S.set.ta,sm:S.set.sem===2?2:1,ss:S.set.sem,sid:sid||s0.id,kid:''};
- modal(j==='siswa'?'Ekspor riwayat siswa':'Ekspor laporan pembayaran',`<div id="xf">${expCtl()}</div><div id="xp">${expPrev()}</div>`,[['Cetak / PDF','g',()=>{expPrint();return false}],['CSV','g',()=>{expCsv();return false}],['Excel','p',()=>{expXlsx();return false}]])}
+ modal(j==='siswa'?'Ekspor riwayat siswa':'Ekspor laporan pembayaran',`<div id="xf">${expCtl()}</div><div id="xp">${expPrev()}</div>`,[['Unduh PDF','g',()=>{expPdf();return false}],['CSV','g',()=>{expCsv();return false}],['Excel','p',()=>{expXlsx();return false}]])}
 async function dl(data,fn,mime,msg){try{const d=window.claude?await claude.use('downloads'):null;if(!d)throw 0;await d.save({filename:fn,data});toast(msg)}catch(e){if(e&&e.code==='declined')return;
  try{const u=URL.createObjectURL(new Blob([data],{type:mime||'application/octet-stream'})),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4e3);toast(msg)}catch(x){toast('Unduhan diblokir browser ini')}}}
 const stamp=()=>'Dicetak '+fmtDT(nowI())+(who()?' oleh '+who():'');
@@ -759,32 +820,37 @@ const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)
 /* --- data: setiap baris = 1 record di tabel gr_records --- */
 function rowsOf(){const r=new Map();S.kelas.forEach((x,i)=>x._o=i);ARR.forEach(c=>S[c].forEach(x=>r.set(c+'|'+x.id,{c,id:x.id,d:x})));OBJ.forEach(c=>Object.entries(S[c]).forEach(([k,v])=>r.set(c+'|'+k,{c,id:k,d:v})));const st={...S.set};LOCAL.forEach(k=>delete st[k]);r.set('set|main',{c:'set',id:'main',d:st});return r}
 const snapRebuild=()=>{SNAP=new Map();rowsOf().forEach((v,k)=>SNAP.set(k,JSON.stringify(v.d)))};
-function save(){if(!UNIT)return;lsSet('bendahara.dev.'+UNIT,{ta:S.set.ta,sem:S.set.sem});lsSet('bendahara.cache.'+UNIT,S);
- const cur=rowsOf(),ops=[];cur.forEach((v,k)=>{const j=JSON.stringify(v.d);if(SNAP.get(k)!==j){SNAP.set(k,j);ops.push({u:UNIT,c:v.c,id:v.id,d:v.d})}});
- [...SNAP.keys()].forEach(k=>{if(!cur.has(k)){const i=k.indexOf('|');SNAP.delete(k);ops.push({u:UNIT,c:k.slice(0,i),id:k.slice(i+1),d:null})}});
- if(ops.length){OUT=OUT.filter(o=>!ops.some(n=>n.u===o.u&&n.c===o.c&&n.id===o.id)).concat(ops);lsSet('bendahara.out',OUT);flush()}}
-async function flush(){if(flushing||!OUT.length||!sb||!UNIT)return;flushing=true;setSync('sync');
+const OWN=()=>ME&&ME.id?ME.id:null;
+function save(){if(!UNIT||!OWN())return;lsSet('bendahara.dev.'+OWN(),{ta:S.set.ta,sem:S.set.sem});lsSet('bendahara.cache.'+OWN(),S);
+ const cur=rowsOf(),ops=[];cur.forEach((v,k)=>{const j=JSON.stringify(v.d);if(SNAP.get(k)!==j){SNAP.set(k,j);ops.push({o:OWN(),u:UNIT,c:v.c,id:v.id,d:v.d})}});
+ [...SNAP.keys()].forEach(k=>{if(!cur.has(k)){const i=k.indexOf('|');SNAP.delete(k);ops.push({o:OWN(),u:UNIT,c:k.slice(0,i),id:k.slice(i+1),d:null})}});
+ if(ops.length){OUT=OUT.filter(o=>!ops.some(n=>n.o===o.o&&n.u===o.u&&n.c===o.c&&n.id===o.id)).concat(ops);lsSet('bendahara.out',OUT);flush()}}
+async function flush(){if(flushing||!OUT.length||!sb||!UNIT||!OWN())return;OUT=OUT.filter(o=>o.o===OWN());if(!OUT.length)return;flushing=true;setSync('sync');
  try{while(OUT.length){const b=OUT.slice(0,100),up=b.filter(o=>o.d),de=b.filter(o=>!o.d);
-  if(up.length){const{error}=await sb.from('gr_records').upsert(up.map(o=>({unit:o.u,coll:o.c,id:o.id,data:o.d})),{onConflict:'unit,coll,id'});if(error)throw error}
-  for(const o of de){const{error}=await sb.from('gr_records').delete().match({unit:o.u,coll:o.c,id:o.id});if(error)throw error}
+  if(up.length){const{error}=await sb.from('gr_records').upsert(up.map(o=>({owner:o.o,unit:o.u,coll:o.c,id:o.id,data:o.d})),{onConflict:'owner,unit,coll,id'});if(error)throw error}
+  for(const o of de){const{error}=await sb.from('gr_records').delete().match({owner:o.o,unit:o.u,coll:o.c,id:o.id});if(error)throw error}
   OUT.splice(0,b.length);lsSet('bendahara.out',OUT)}
   setSync('ok')}catch(e){setSync('err');if(e&&(e.code==='42501'||e.code==='PGRST301'))toast('Sesi berakhir. Masuk ulang untuk menyimpan.')}
  flushing=false}
 function put(c,id,d){if(c==='set'){const l={ta:S.set.ta,sem:S.set.sem};S.set=Object.assign({},d,l)}else if(ARR.includes(c)){const i=S[c].findIndex(x=>x.id===id);i>=0?S[c][i]=d:S[c].push(d);if(c==='kelas')S.kelas.sort((a,b)=>(a._o||0)-(b._o||0))}else if(OBJ.includes(c))S[c][id]=d}
 function del(c,id){if(ARR.includes(c))S[c]=S[c].filter(x=>x.id!==id);else if(OBJ.includes(c))delete S[c][id]}
-async function loadData(u){let rows=null;
- try{rows=[];for(let f=0;;f+=1000){const{data,error}=await sb.from('gr_records').select('coll,id,data').eq('unit',u).order('created_at').order('id').range(f,f+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}}catch(e){rows=null}
- UNIT=u;OUT=lsGet('bendahara.out',[]).filter(o=>o.u===u);let st=null;
+/* privasi perangkat: buang cache/antrean milik akun lain (perangkat bersama) */
+function purgeLocal(keep){try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(!k)continue;const m=/^bendahara\.(cache|dev)\.(.+)$/.exec(k);if(m&&m[2]!==keep)localStorage.removeItem(k)}
+ const q=lsGet('bendahara.out',[]).filter(o=>keep&&o.o===keep);if(q.length)lsSet('bendahara.out',q);else localStorage.removeItem('bendahara.out')}catch(e){}}
+async function loadData(u){purgeLocal(OWN());let rows=null;
+ try{rows=[];for(let f=0;;f+=1000){const{data,error}=await sb.from('gr_records').select('coll,id,data').eq('owner',OWN()).eq('unit',u).order('created_at').order('id').range(f,f+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}}catch(e){rows=null}
+ UNIT=u;OUT=lsGet('bendahara.out',[]).filter(o=>o.o===OWN()&&o.u===u);let st=null;
+ try{Object.keys(UNITS).forEach(k=>{localStorage.removeItem('bendahara.cache.'+k);localStorage.removeItem('bendahara.dev.'+k)})}catch(e){}
  if(rows){const N=fresh();rows.forEach(r=>{if(r.coll==='set')st=r.data;else if(ARR.includes(r.coll))N[r.coll].push(r.data);else if(OBJ.includes(r.coll))N[r.coll][r.id]=r.data});N.kelas.sort((a,b)=>(a._o||0)-(b._o||0));S=norm(Object.assign(N,{set:st||{}}));setSync('ok')}
- else{S=norm(lsGet('bendahara.cache.'+u,{}));setSync('err')}
- Object.assign(S.set,lsGet('bendahara.dev.'+u,{}));
+ else{S=norm(lsGet('bendahara.cache.'+OWN(),{}));setSync('err')}
+ Object.assign(S.set,lsGet('bendahara.dev.'+OWN(),{}));
  if(S.set.sekolah==='Nama Sekolah')S.set.sekolah=UNITS[u];if(!S.set.bendahara&&ME)S.set.bendahara=ME.nama||'';
  OUT.forEach(o=>o.d?put(o.c,o.id,o.d):del(o.c,o.id));
  snapRebuild();if(rows&&!st)SNAP.delete('set|main');
  ui.v='home';ui.q='';ui.kelas='';syncP();save();subscribe()}
 const unsub=()=>{if(RT&&sb){try{sb.removeChannel(RT)}catch(e){}RT=null}};
-function subscribe(){unsub();if(!sb)return;RT=sb.channel('gr-'+UNIT).on('postgres_changes',{event:'*',schema:'public',table:'gr_records',filter:'unit=eq.'+UNIT},onRemote).subscribe()}
-let rdt;function onRemote(p){const dl=p.eventType==='DELETE',o=dl?p.old:p.new;if(!o||!o.coll||!UNIT)return;const key=o.coll+'|'+o.id;
+function subscribe(){unsub();if(!sb)return;RT=sb.channel('gr-'+OWN()).on('postgres_changes',{event:'*',schema:'public',table:'gr_records',filter:'owner=eq.'+OWN()},onRemote).subscribe()}
+let rdt;function onRemote(p){const dl=p.eventType==='DELETE',o=dl?p.old:p.new;if(!o||!o.coll||!UNIT||(o.owner&&o.owner!==OWN()))return;const key=o.coll+'|'+o.id;
  if(OUT.some(x=>x.c===o.coll&&x.id===o.id))return;
  if(dl){if(!SNAP.has(key))return;del(o.coll,o.id);SNAP.delete(key)}
  else{const cur=rowsOf().get(key);if(cur&&canon(cur.d)===canon(o.data))return;put(o.coll,o.id,o.data);const nw=rowsOf().get(key);if(nw)SNAP.set(key,JSON.stringify(nw.d))}
@@ -835,6 +901,7 @@ function codeScr(c){$('#lg').innerHTML=lgPanel()+`<div class="lgR"><div class="l
 function enter(fast){document.body.classList.remove('locked','booting');const e=$('#lg');if(e){if(fast)e.remove();else{e.classList.add('out');setTimeout(()=>e.remove(),600)}}brand();applyTheme();ui.anim=true;render();setSync(SYNC);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(x){}}
 async function lock(){close();unsub();try{if(OUT.length&&sb)await Promise.race([flush(),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  try{sb&&await sb.auth.signOut()}catch(e){}try{localStorage.removeItem('bendahara.auth.v3');localStorage.removeItem('bendahara.prof')}catch(e){}
+ purgeLocal(OUT.length&&ME?ME.id:null);
  ME=null;UNIT=null;OUT=[];SNAP=new Map();S=norm();ui.v='home';SYNC='off';showLg('login')}
 /* --- ganti password (bendahara) --- */
 function pwM(){modal('Ubah password',pwf('Password saat ini','c_o','current-password')+pwf('Password baru','c_n','new-password','oninput="stg(this.value)"')+rlHTML()+pwf('Ulangi password baru','c_c','new-password'),[['Batal','g'],['Simpan','p',()=>{chPw();return false}]])}
@@ -867,7 +934,7 @@ async function admSave(id){const n=$('#a_n').value,c=$('#a_c').value;if(!pwOk(n)
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&e.target.closest&&e.target.closest('#lg')){const b=$('#lg .btn.p.w');b&&!b.disabled&&b.click()}});
 async function boot(){if(!sb)return showLg();
  try{const{data:{session}}=await sb.auth.getSession();
-  if(session){let pr=null;try{pr=await getProfile(session.user.id)}catch(e){pr=lsGet('bendahara.prof',null)}
+  if(session){let pr=null;try{pr=await getProfile(session.user.id)}catch(e){pr=lsGet('bendahara.prof',null);if(pr&&pr.id!==session.user.id)pr=null}
    if(pr){setMe(pr);if(pr.role==='admin')return showAdm();await loadData(pr.unit);return enter(true)}}}catch(e){}
  showLg()}
 let DIP=null;const isStd=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
