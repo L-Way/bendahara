@@ -418,7 +418,7 @@ const IC={home:'M3 11l9-8 9 8M5 9.5V20h14V9.5',spp:'M3 6h18v12H3zM3 10h18M7 15h3
 const NAV=[['home','Beranda'],['spp','SPP'],['siswa','Siswa'],['guru','Honor'],['lap','Laporan'],['set','Atur']];
 const brand=()=>$('#bn').textContent=S.set.sekolah||'Buku Bendahara';
 function go(v){ui.v=v;ui.anim=true;ui.q='';ui.kelas='';ui.sf='';render()}
-function render(){const m=$('#main'),t0=$('.tbl',m),sl=t0?t0.scrollLeft:0,an=ui.anim;
+function render(){if(!window.__cr)return;const m=$('#main'),t0=$('.tbl',m),sl=t0?t0.scrollLeft:0,an=ui.anim;
  $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.v===ui.v));
  m.innerHTML=`<div class="view${an?' go':''}">${VW[ui.v]()}</div>`;ui.anim=false;mob(m);
  if(an){scrollTo({top:0});$$('[data-n]',m).forEach(count)}else{const t=$('.tbl',m);if(t)t.scrollLeft=sl}}
@@ -1327,7 +1327,7 @@ return `<section class="sp-top"><div class="at-me"><div class="at-av">${esc((nm[
 ${card('Profil sekolah',fld('Nama sekolah','s_n',S.set.sekolah,'text','oninput="S.set.sekolah=this.value;brand()" onchange="save()" autocomplete="off"')+fld('Nama bendahara','s_b',S.set.bendahara,'text','oninput="S.set.bendahara=this.value" onchange="S.set.bendahara=this.value.trim();save()" autocomplete="name"')+fld('Nama kepala sekolah (opsional)','s_k',S.set.kepsek,'text','oninput="S.set.kepsek=this.value" onchange="S.set.kepsek=this.value.trim();save()" autocomplete="off"')+'<small>Nama ini tampil di kuitansi, slip gaji, dan laporan cetak.</small>')}
 ${card('Periode & tampilan',`<div class="f"><span>Tahun ajaran & semester aktif</span>${perNav()}</div><div class="f"><span>Tema</span><div class="seg" style="align-self:flex-start">${[['auto','Otomatis'],['light','Terang'],['dark','Gelap']].map(([k,l])=>`<button class="sb ${T()===k?'on':''}" onclick="setTema('${k}')">${l}</button>`).join('')}</div></div>`)}
 ${card('Akun',`<div class="at-tiles">${t('M12 12a4 4 0 100-8 4 4 0 000 8M5 21c1-8 13-8 14 0','Ubah nama','dan username','profM()')}${t('M6 11h12v10H6zM9 11V7a3 3 0 016 0v4','Ubah password','','pwM()')}${t('M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4','Kode pemulihan','jika lupa password','codeM()')}${t('M10 4H5v16h5M15 8l4 4-4 4M19 12H9','Keluar','','lock()','d')}</div>`)}
-${card('Data & laporan',`<div class="at-tiles">${t('M5 3h10l4 4v14H5zM9 13h6M9 17h6','Ekspor laporan','pembayaran','expM()')}${t('M12 21a9 9 0 100-18 9 9 0 000 18M12 7v5l4 2','Riwayat','siapa mengubah apa','openLog()')}${t('M12 3v12M8 11l4 4 4-4M5 20h14','Cadangkan','simpan ke file','backup()')}${t('M12 16V4M8 8l4-4 4 4M5 20h14','Pulihkan','dari cadangan','restore()')}</div>`)}
+${card('Data & laporan',`<div class="at-tiles">${t('M5 3h10l4 4v14H5zM9 13h6M9 17h6','Ekspor laporan','pembayaran','expM()')}${t('M12 21a9 9 0 100-18 9 9 0 000 18M12 7v5l4 2','Riwayat','siapa mengubah apa','openLog()')}${t('M12 21a9 9 0 100-18 9 9 0 000 18M12 8v1M12 11v5','Versi '+APP.versi,'catatan perubahan','showChangelog()')}${t('M12 3v12M8 11l4 4 4-4M5 20h14','Cadangkan','simpan ke file','backup()')}${t('M12 16V4M8 8l4-4 4 4M5 20h14','Pulihkan','dari cadangan','restore()')}</div>`)}
 ${ic?card('Aplikasi',ic):''}${card('Zona berbahaya',`<div class="at-tiles">${t('M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6','Hapus semua data','tidak bisa dikembalikan','wipe()','d')}</div>`)}</div>`};
 </script>
 <style id="pp">
@@ -1487,4 +1487,56 @@ h1,.sp-top h1,.sw-top h1{font-size:20px}h3{font-size:15px}
 <script id="rapijs">
 (()=>{const bar=document.body.appendChild(Object.assign(document.createElement('div'),{id:'appbar'})),N={home:'Beranda',spp:'Pembayaran SPP',siswa:'Siswa & Kelas',guru:'Guru & Honor',lap:'Laporan',set:'Pengaturan',log:'Riwayat'};
 const f=()=>bar.textContent=N[ui.v]||'Buku Bendahara';new MutationObserver(f).observe(document.getElementById('main'),{childList:true});f()})();
+</script><style id="clx">
+.cl-v{padding:14px 16px;margin-bottom:14px;border-radius:20px;background:var(--cd);border:1px solid var(--ln)}.cl-v h4{margin:0 0 2px;font-size:16px}.cl-v small{color:var(--mu)}
+.cl-g{margin-top:10px}.cl-t{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;color:#fff}.cl-g ul{margin:6px 0 0;padding-left:20px}.cl-g li{margin:3px 0}
+.cl-Fitur{background:#0f9d50}.cl-Perbaikan{background:#c98a00}.cl-Peningkatan{background:#2b8fa8}.cl-Keamanan{background:#7a4fc2}.cl-Lainnya{background:#6b7f74}
+.cl-r{padding:14px;border-radius:16px;background:var(--as);font-size:13px}.cl-r ol{margin:6px 0 0;padding-left:20px}
+</style>
+<script id="appinfo">
+/* ==== ATURAN WAJIB SETIAP KALI APLIKASI DIUBAH ====
+ 1. Setiap perubahan HARUS dicatat di CHANGELOG di bawah, dengan jenis: Fitur, Perbaikan, Peningkatan, Keamanan, atau Lainnya.
+ 2. Perubahan di HARI YANG SAMA dengan entri teratas: tambahkan ke entri itu, versi TIDAK berubah.
+ 3. Perubahan di HARI BERBEDA: buat entri baru di paling atas dan NAIKKAN versi:
+    - ada Fitur baru -> naikkan angka tengah (1.0.0 -> 1.1.0)
+    - selain itu -> naikkan angka akhir (1.0.0 -> 1.0.1)
+    - perombakan besar -> naikkan angka pertama (1.0.0 -> 2.0.0)
+ 4. Samakan APP.versi, APP.tanggal, dan nama cache di sw.js (bendahara-v<versi>) dengan entri teratas.
+ 5. Jangan mengubah, menghapus, atau menutupi tanda pembuat (footer) dan skrip g1/g2. Aplikasi akan berhenti berjalan. */
+const APP={versi:'1.0.0',tanggal:'2026-12-15'};
+const CHANGELOG=[{v:'1.0.0',tgl:'2026-12-15',judul:'Rilis pertama',item:[
+['Fitur','Desain baru dari login sampai semua menu, tema hijau-kuning, mode terang dan gelap.'],
+['Fitur','Menu samping model reveal di HP dan tablet.'],
+['Fitur','Halaman catatan perubahan dan nomor versi aplikasi.'],
+['Peningkatan','Animasi berbasis pegas: shared element, morph, stagger, layout animation, angka bergulir, dan exit.'],
+['Peningkatan','Formulir popup disusun per bagian, dan tampilan menyesuaikan HP sampai layar 4K.'],
+['Peningkatan','Kuitansi, slip honor, laporan cetak, dan PDF unduhan didesain ulang dengan rincian lengkap.'],
+['Keamanan','Tanda pembuat aplikasi pada footer dilindungi dari perubahan.']]}];
+window.APP=APP;window.CHANGELOG=CHANGELOG;
+window.showChangelog=()=>modal('Catatan perubahan',`<p class="mu">Versi saat ini: <b>${APP.versi}</b> (${APP.tanggal})</p>`+CHANGELOG.map(c=>{const g={};c.item.forEach(([j,t])=>(g[j]=g[j]||[]).push(t));return `<section class="cl-v"><h4>Versi ${esc(c.v)} <small>${esc(c.tgl)} · ${esc(c.judul||'')}</small></h4>${Object.entries(g).map(([j,L])=>`<div class="cl-g"><span class="cl-t cl-${esc(j)}">${esc(j)}</span><ul>${L.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</section>`}).join('')+`<div class="cl-r"><b>Aturan pembaruan</b><ol><li>Catat setiap perubahan di changelog, dengan jenis Fitur, Perbaikan, Peningkatan, Keamanan, atau Lainnya.</li><li>Hari sama: tambahkan ke versi yang ada.</li><li>Hari berbeda: buat entri baru dan naikkan versi.</li><li>Jangan ubah atau tutupi tanda pembuat di footer.</li></ol></div>`,[['Tutup','g']]);
+(async()=>{try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(),c=CHANGELOG[0],e=[];if(c.v!==APP.versi)e.push('APP.versi tidak sama dengan changelog teratas');if(c.tgl!==APP.tanggal)e.push('APP.tanggal tidak sama dengan changelog teratas');if(!t.includes('bendahara-v'+APP.versi))e.push('nama cache di sw.js harus bendahara-v'+APP.versi);if(new Date().toISOString().slice(0,10)>APP.tanggal&&location.hostname==='localhost')e.push('hari sudah berganti: jika ada perubahan hari ini, buat entri changelog baru dan naikkan versi');if(e.length)console.error('ATURAN UPDATE dilanggar:\n- '+e.join('\n- '))}catch(x){}})();
+</script><style>.ov{padding-bottom:30px!important}#app main{padding-bottom:48px}@media(min-width:901px){nav.side{padding-bottom:36px!important}}</style><script id="g1">
+(async()=>{const A='b3nd',B='ah4ra',C='-rh',D='2026',E='uArn7UsWplBOhJvVLbkHN3iWyTKRzjALGI/LiEI0Hn++uqgIzTYc0t97',N='9790d589bdb8469c4ecc49cb07a9056b496b40f92842eb2e87eddc5d5409c862',X='H:8608b5f5220de4bc82f82e6acf69f6b43470c9fc8e36cd79eb81ed87e15e99fe';
+const T=new TextEncoder(),hx=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),sha=async s=>hx(await crypto.subtle.digest('SHA-256',T.encode(s)));
+let ov;const lock=()=>{if(window.__lk)return;window.__lk=1;window.__cr=0;try{document.body.replaceChildren()}catch(e){}ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#032f1e;color:#fff;font:600 16px sans-serif;text-align:center;padding:24px';ov.textContent='Aplikasi dihentikan karena tanda pembuat (Rasyid Harahap) diubah atau ditutupi. Pulihkan file aslinya.';document.documentElement.append(ov);setInterval(()=>{if(!ov.isConnected)document.documentElement.append(ov)},300)};
+try{if(document.readyState==='loading')await new Promise(r=>addEventListener('DOMContentLoaded',r));const k=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',T.encode(A+B+C+D)),'AES-GCM',false,['decrypt']),r=Uint8Array.from(atob(E),c=>c.charCodeAt(0)),name=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:r.slice(0,12)},k,r.slice(12)));
+if(await sha(name)!==N)return lock();
+const g2=async()=>{const t=document.getElementById('g2')?.textContent;return!!t&&await sha(t.replace(/H:[0-9a-f]{64}/g,''))===X.slice(2)};if(!await g2())return lock();
+const host=document.createElement('div');host.id='cr-host';const sr=host.attachShadow({mode:'closed'});
+sr.innerHTML='<style>:host{all:initial!important;display:block!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:2147483000!important;opacity:1!important;visibility:visible!important;transform:none!important;filter:none!important;clip-path:none!important;mask:none!important;mix-blend-mode:normal!important;pointer-events:auto!important;margin:0!important;padding:0!important;contain:none!important;zoom:1!important}@media print{:host{display:none!important}}.b{box-sizing:border-box;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:5px 12px calc(5px + env(safe-area-inset-bottom,0px));font:600 12px system-ui,sans-serif;color:#e4f8d4;background:linear-gradient(90deg,#03402a,#0b6b3a);border-top:2px solid #f7c707}.n{color:#ffe35c;font-weight:800}button{all:unset;cursor:pointer;color:#fff;background:#ffffff26;border-radius:99px;padding:2px 10px}</style><div class="b"><span>Dibuat &amp; dikembangkan oleh <span class="n"></span></span><button type="button"></button></div>';
+const n=sr.querySelector('.n'),vb=sr.querySelector('button');n.textContent=name;const sv=()=>{vb.textContent='Versi '+(window.APP&&APP.versi||'')+' · Catatan perubahan'};sv();vb.onclick=()=>window.showChangelog&&showChangelog();document.body.append(host);
+const ok=()=>{if(matchMedia('print').matches||window.__pr)return 1;if(!host.isConnected||host.parentNode!==document.body||n.textContent!==name||!n.isConnected)return 0;
+for(let e=host;e&&e.nodeType===1;e=e.parentElement){const c=getComputedStyle(e);if(c.display==='none'||+c.opacity<1||c.filter!=='none'||c.clipPath!=='none'||c.mixBlendMode!=='normal'||(c.maskImage&&c.maskImage!=='none')||(e===host&&(c.visibility!=='visible'||c.transform!=='none')))return 0}
+const r=n.getBoundingClientRect();if(r.width<40||r.height<8||r.top<0||r.left<0||r.bottom>innerHeight+1||r.right>innerWidth+1)return 0;
+for(const[a,b]of[[.1,.2],[.5,.5],[.9,.8],[.1,.8],[.9,.2]])if(document.elementFromPoint(r.left+r.width*a,r.top+r.height*b)!==host)return 0;
+for(const e of document.querySelectorAll('body *')){if(e===host)continue;const c=getComputedStyle(e);if(c.position!=='static'&&(+c.zIndex||0)>=2147483000){const q=e.getBoundingClientRect();if(q.right>r.left&&q.left<r.right&&q.bottom>r.top&&q.top<r.bottom&&c.display!=='none')return 0}}
+for(const e of[document.documentElement,document.body])for(const p of['::before','::after']){const c=getComputedStyle(e,p);if(c.content!=='none'&&c.position!=='static'&&(+c.zIndex||0)>=2147483000)return 0}
+return 1};
+if(!ok())return lock();window.__cr=1;if(window.render&&window.ui)try{render()}catch(e){}
+addEventListener('beforeprint',()=>window.__pr=1);addEventListener('afterprint',()=>window.__pr=0);
+let q=0;const run=async()=>{if(window.__lk)return;sv();if(!ok()||!await g2())lock()};setInterval(run,1000);addEventListener('resize',run);new MutationObserver(()=>{clearTimeout(q);q=setTimeout(run,150)}).observe(document.documentElement,{subtree:true,childList:true,attributes:true})}catch(e){lock()}})();
+</script><script id="g2">
+(()=>{const X='H:8db19a5390fb1aa60c3f64f0541ce2bba668e3acc21246cc583f5baefb27c645',T=new TextEncoder(),sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',T.encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const lock=()=>{if(window.__lk)return;window.__lk=1;window.__cr=0;try{document.body.replaceChildren()}catch(e){}const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#032f1e;color:#fff;font:600 16px sans-serif;text-align:center;padding:24px';o.textContent='Aplikasi dihentikan karena tanda pembuat (Rasyid Harahap) diubah atau ditutupi. Pulihkan file aslinya.';document.documentElement.append(o);setInterval(()=>{if(!o.isConnected)document.documentElement.append(o)},300)};
+const chk=async()=>{if(window.__lk)return;const t=document.getElementById('g1')?.textContent;if(!t||await sha(t.replace(/H:[0-9a-f]{64}/g,''))!==X.slice(2))lock()};chk();setInterval(chk,1500);setTimeout(()=>{if(!window.__cr)lock()},5000)})();
 </script></body></html>
