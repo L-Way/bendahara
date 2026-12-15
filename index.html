@@ -949,7 +949,7 @@ const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)
 function rowsOf(){const r=new Map();S.kelas.forEach((x,i)=>x._o=i);ARR.forEach(c=>S[c].forEach(x=>r.set(c+'|'+x.id,{c,id:x.id,d:x})));OBJ.forEach(c=>Object.entries(S[c]).forEach(([k,v])=>r.set(c+'|'+k,{c,id:k,d:v})));const st={...S.set};LOCAL.forEach(k=>delete st[k]);r.set('set|main',{c:'set',id:'main',d:st});return r}
 const snapRebuild=()=>{SNAP=new Map();rowsOf().forEach((v,k)=>SNAP.set(k,JSON.stringify(v.d)))};
 const OWN=()=>ME&&ME.id?ME.id:null;
-function save(){if(!UNIT||!OWN())return;lsSet('bendahara.dev.'+OWN(),{ta:S.set.ta,sem:S.set.sem});lsSet('bendahara.cache.'+OWN(),S);
+function save(){if(!UNIT||!OWN())return;if(window.upAll)window.upAll();lsSet('bendahara.dev.'+OWN(),{ta:S.set.ta,sem:S.set.sem});lsSet('bendahara.cache.'+OWN(),S);
  const cur=rowsOf(),ops=[];cur.forEach((v,k)=>{const j=JSON.stringify(v.d);if(SNAP.get(k)!==j){SNAP.set(k,j);ops.push({o:OWN(),u:UNIT,c:v.c,id:v.id,d:v.d})}});
  [...SNAP.keys()].forEach(k=>{if(!cur.has(k)){const i=k.indexOf('|');SNAP.delete(k);ops.push({o:OWN(),u:UNIT,c:k.slice(0,i),id:k.slice(i+1),d:null})}});
  if(ops.length){OUT=OUT.filter(o=>!ops.some(n=>n.o===o.o&&n.u===o.u&&n.c===o.c&&n.id===o.id)).concat(ops);lsSet('bendahara.out',OUT);flush()}}
@@ -1253,13 +1253,30 @@ return `<div class="sp-sum"><div><small>Terkumpul</small><b class="ok">${rp(col)
 .ss-f{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:18px;background:var(--as)}.ss-f small{display:block;color:var(--mu)}
 .ss-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}.ss-a .btn{flex:1}
 @keyframes slide{from{translate:calc(var(--o)*100%) 0}}
+.sn-list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start;margin-top:14px}
+.sn{border-radius:22px;background:var(--cd);box-shadow:var(--sh);border:1px solid var(--ln);animation:in .42s var(--sp) backwards;min-width:0;overflow:hidden}
+.sn-h{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 12px}
+.sn-n{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;padding:4px 0;font:inherit;color:var(--tx);text-align:left}
+.sn-n .ss-ic{width:40px;height:40px;border-radius:15px 15px 15px 5px;font-size:14px}
+.sn-nm{min-width:0;overflow-wrap:anywhere;text-transform:uppercase;line-height:1.3}
+.sn-t{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--as);color:var(--tx);display:grid;place-items:center;cursor:pointer}
+.sn-t svg{transition:rotate .35s var(--sp)}.sn.open .sn-t svg{rotate:180deg}
+.sn-x{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--sp)}.sn.open .sn-x{grid-template-rows:1fr}
+.sn-xi{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding:0 14px;transition:padding .35s var(--sp)}.sn.open .sn-xi{padding:2px 14px 14px}
+.sn-xi>small{display:block;color:var(--mu)}
+.sn-ct{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 -4px 52px}
+input#f_n,input#g_n,input#k_n,input#k_w,textarea#k_b{text-transform:uppercase}
+input#f_n::placeholder,input#g_n::placeholder,input#k_n::placeholder,input#k_w::placeholder,textarea#k_b::placeholder{text-transform:none}
 </style>
 <script id="swjs">
 (()=>{let old=0;const card=(i,ic,title,sub,click,facts,acts)=>`<article class="ss" style="animation-delay:${Math.min(i,10)*40}ms"><button class="ss-h" ${click?`onclick="${click}"`:''}><span class="ss-ic">${esc(ic)}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small></span></button><div class="ss-f">${facts.map(f=>`<div><small>${f[0]}</small><b class="${f[2]||''}">${f[1]}</b></div>`).join('')}</div><div class="ss-a">${acts.map(a=>`<button class="btn ${a[2]||'g'} sm" onclick="${a[1]}">${a[0]}</button>`).join('')}</div></article>`;
 const bar=(t,btns)=>`<div class="sw-bar"><small>${t}</small><div>${btns}</div></div>`,list=a=>`<div class="sw-list">${a.join('')}</div>`;
 VW.siswa=()=>{const T=['siswa','kelas','tagihan'],n=Math.max(0,T.indexOf(ui.stab)),o=old;old=n;return `<section class="sw-top"><h1>Siswa & Kelas</h1><nav class="sw-seg" style="--n:${n};--o:${o}"><i></i>${T.map((k,i)=>`<button class="${i===n?'on':''}" onclick="ui.stab='${k}';ui.q='';ui.kelas='';ui.sf='';render()">${cap(k)}</button>`).join('')}</nav></section>${ui.stab==='kelas'?kelasHTML():ui.stab==='tagihan'?tagihanHTML():siswaHTML()}`};
+window.OPN=window.OPN||new Set();
+window.snT=id=>{const o=OPN.has(id);o?OPN.delete(id):OPN.add(id);const e=document.querySelector('.sn[data-id="'+id+'"]');if(e){e.classList.toggle('open',!o);const t=e.querySelector('.sn-t');t&&t.setAttribute('aria-expanded',String(!o))}};
 window.siswaList=()=>{if(!S.siswa.length)return empty('Belum ada siswa','Tambah siswa','siswaForm()');const base=fil(),X=new Map(base.map(s=>[s.id,owe(s)])),K=s=>kindOf(X.get(s.id)),bad=s=>K(s)==='bad'||K(s)==='part',L=base.filter(s=>ui.sf==='bad'?bad(s):ui.sf==='ok'?K(s)==='good':true);
-return `<div class="fcs">${fcb('','Semua',base.length)}${fcb('bad','Belum lunas',base.filter(bad).length)}${fcb('ok','Lunas',base.filter(s=>K(s)==='good').length)}</div>`+list(L.map((s,i)=>{const o=X.get(s.id),k=kls(s.kid);return card(i,ini(s),s.nama,'Kelas '+(k?k.nama:'–')+(s.nis?', NIS '+s.nis:'')+(s.lulus?', alumni':''),`owM('${s.id}')`,[['SPP per bulan'+((s.ring||[]).length?' (keringanan)':''),rp(sppNet(s))],[K(s)==='good'?'Lunas':'Tunggakan',rp(K(s)==='good'?0:o.total),bad(s)?'no':'ok']],[['Unduh',`unduhM('${s.id}')`,'p'],['Ubah',`siswaForm('${s.id}')`],['Hapus',`delS('${s.id}')`,'d']])}))};
+const chev='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+return `<div class="fcs">${fcb('','Semua',base.length)}${fcb('bad','Belum lunas',base.filter(bad).length)}${fcb('ok','Lunas',base.filter(s=>K(s)==='good').length)}</div><div class="sn-list">${L.map((s,i)=>{const o=X.get(s.id),k=kls(s.kid),op=OPN.has(s.id),kd=K(s);return `<article class="sn ${op?'open':''}" data-id="${s.id}" style="animation-delay:${Math.min(i,10)*40}ms"><div class="sn-h"><button class="sn-n" onclick="owM('${s.id}')" aria-label="Lihat rincian ${esc(s.nama)}"><span class="ss-ic">${esc(ini(s))}</span><b class="sn-nm">${esc(s.nama)}</b></button><button class="sn-t" onclick="snT('${s.id}')" aria-expanded="${op}" aria-label="Tampilkan tombol ${esc(s.nama)}">${chev}</button></div><div class="sn-x"><div class="sn-xi"><small>Kelas ${esc(k?k.nama:'–')}${s.nis?' · NIS '+esc(s.nis):''}${s.lulus?' · alumni':''}</small><div class="ss-f"><div><small>SPP per bulan${(s.ring||[]).length?' (keringanan)':''}</small><b>${rp(sppNet(s))}</b></div><div><small>${kd==='good'?'Lunas':'Tunggakan'}</small><b class="${bad(s)?'no':'ok'}">${rp(kd==='good'?0:o.total)}</b></div></div><div class="ss-a"><button class="btn p sm" onclick="unduhM('${s.id}')">Unduh</button><button class="btn g sm" onclick="siswaForm('${s.id}')">Ubah</button><button class="btn d sm" onclick="delS('${s.id}')">Hapus</button></div></div></div></article>`}).join('')||'<div class="card mu" style="text-align:center;padding:28px">Siswa tidak ditemukan</div>'}</div><small style="margin-top:8px;display:block">${L.length} siswa</small>`};
 window.kelasHTML=()=>{const A=S.siswa.filter(s=>!s.lulus);return bar(S.kelas.length+' kelas',`<button class="btn g" onclick="naikM()" ${S.kelas.length?'':'disabled'}>Naik kelas</button><button class="btn g" onclick="kelasBulk()">Tambah banyak</button><button class="btn p" onclick="kelasForm()">+ Kelas</button>`)+(S.kelas.length?list(S.kelas.map((k,i)=>{const m=A.filter(s=>s.kid===k.id),b=m.filter(s=>owe(s).n).length,nx=k.next==='L'?'Lulus':kls(k.next)?kls(k.next).nama:'belum diatur';return card(i,k.nama.split(' ')[0].slice(0,4),k.nama,'Wali: '+(k.wali||'–')+', naik ke '+nx,`kelasForm('${k.id}')`,[['Siswa',m.length],['SPP',rp(k.spp||0)],['Belum lunas',b,b?'no':'ok']],[['▲',`moveK('${k.id}',-1)`],['▼',`moveK('${k.id}',1)`],['Ubah',`kelasForm('${k.id}')`,'p'],['Hapus',`delK('${k.id}')`,'d']])})):empty('Belum ada kelas','Buat kelas','kelasForm()'))};
 window.tagihanHTML=()=>bar('SPP diatur per kelas di tab Kelas','<button class="btn p" onclick="tagihanForm()">+ Tagihan</button>')+(S.tagihan.length?list(S.tagihan.map((t,i)=>card(i,'Rp',t.nama,t.kelas&&t.kelas.length?t.kelas.map(x=>(kls(x)||{nama:'?'}).nama).join(', '):'Semua kelas',`tagihanForm('${t.id}')`,[['Jumlah',rp(t.jumlah)],['Jadwal',JDW[t.jadwal]||''],['Status',t.aktif===false?'Nonaktif':'Aktif',t.aktif===false?'no':'ok']],[['Ubah',`tagihanForm('${t.id}')`,'p'],['Hapus',`delT('${t.id}')`,'d']]))):empty('Belum ada tagihan lain. Contoh: Uang Gedung, Seragam, Kegiatan','Buat tagihan','tagihanForm()'));
 })();
@@ -1491,8 +1508,17 @@ const f=()=>bar.textContent=N[ui.v]||'Buku Bendahara';new MutationObserver(f).ob
 .cl-v{padding:14px 16px;margin-bottom:14px;border-radius:20px;background:var(--cd);border:1px solid var(--ln)}.cl-v h4{margin:0 0 2px;font-size:16px}.cl-v small{color:var(--mu)}
 .cl-g{margin-top:10px}.cl-t{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;color:#fff}.cl-g ul{margin:6px 0 0;padding-left:20px}.cl-g li{margin:3px 0}
 .cl-Fitur{background:#0f9d50}.cl-Perbaikan{background:#c98a00}.cl-Peningkatan{background:#2b8fa8}.cl-Keamanan{background:#7a4fc2}.cl-Lainnya{background:#6b7f74}
-.cl-r{padding:14px;border-radius:16px;background:var(--as);font-size:13px}.cl-r ol{margin:6px 0 0;padding-left:20px}
+
 </style>
+<script id="upjs">
+(()=>{const IDS=['f_n','g_n','k_n','k_w','k_b'],UP=v=>String(v==null?'':v).toLocaleUpperCase('id-ID');
+const fix=el=>{if(!el||el.dataset.noup)return;const v=el.value,u=UP(v);if(v===u)return;const a=el.selectionStart,b=el.selectionEnd;el.value=u;try{el.setSelectionRange(a,b)}catch(x){}};
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&IDS.includes(t.id)){t.setAttribute('autocapitalize','characters');t.setAttribute('spellcheck','false')}});
+document.addEventListener('input',e=>{const t=e.target;if(t&&IDS.includes(t.id)&&!e.isComposing)fix(t)},true);
+document.addEventListener('compositionend',e=>{const t=e.target;if(t&&IDS.includes(t.id))fix(t)},true);
+window.upAll=()=>{try{S.kelas.forEach(k=>{k.nama=UP(k.nama);if(k.wali)k.wali=UP(k.wali)});S.siswa.forEach(x=>{x.nama=UP(x.nama)});S.guru.forEach(g=>{g.nama=UP(g.nama)})}catch(x){}};
+})();
+</script>
 <script id="appinfo">
 /* ==== ATURAN WAJIB SETIAP KALI APLIKASI DIUBAH ====
  1. Setiap perubahan HARUS dicatat di CHANGELOG di bawah, dengan jenis: Fitur, Perbaikan, Peningkatan, Keamanan, atau Lainnya.
@@ -1507,7 +1533,12 @@ const APP={versi:'1.0.1',tanggal:'2026-12-16'};
 const CHANGELOG=[{v:'1.0.1',tgl:'2026-12-16',judul:'Animasi lebih halus',item:[
 ['Peningkatan','Gerak pegas lebih lembut dan berhenti tepat waktu, tanpa terasa patah atau lambat.'],
 ['Peningkatan','Pembaruan tampilan digabung per frame, dan pemeriksaan pelindung yang berat dijarangkan.'],
-['Perbaikan','Latar halaman tidak lagi membuat gulir tersendat di HP.']]},{v:'1.0.0',tgl:'2026-12-15',judul:'Rilis pertama',item:[
+['Perbaikan','Latar halaman tidak lagi membuat gulir tersendat di HP.'],
+['Perbaikan','Tombol silang dan tombol panah berikon kini langsung berfungsi saat diketuk di bagian mana pun.'],
+['Perbaikan','Tombol silang di semua popup kini tepat di tengah.'],
+['Peningkatan','Daftar siswa kini hanya menampilkan nama; tombol panah di ujung tiap nama membuka rincian beserta tombol Unduh, Ubah, dan Hapus.'],
+['Fitur','Nama guru, wali kelas, siswa, dan kelas otomatis menjadi huruf kapital, langsung terlihat saat mengetik.'],
+['Lainnya','Keterangan aturan pembaruan dihapus dari tampilan; aturannya tetap ada di kode dan ATURAN-UPDATE.md.']]},{v:'1.0.0',tgl:'2026-12-15',judul:'Rilis pertama',item:[
 ['Fitur','Desain baru dari login sampai semua menu, tema hijau-kuning, mode terang dan gelap.'],
 ['Fitur','Menu samping model reveal di HP dan tablet.'],
 ['Fitur','Halaman catatan perubahan dan nomor versi aplikasi.'],
@@ -1517,9 +1548,9 @@ const CHANGELOG=[{v:'1.0.1',tgl:'2026-12-16',judul:'Animasi lebih halus',item:[
 ['Keamanan','Tanda pembuat aplikasi pada footer dilindungi dari perubahan.'],
 ['Perbaikan','Footer pembuat tidak lagi menutupi tombol, notifikasi, dan jendela unduhan.']]}];
 window.APP=APP;window.CHANGELOG=CHANGELOG;
-window.showChangelog=()=>modal('Catatan perubahan',`<p class="mu">Versi saat ini: <b>${APP.versi}</b> (${APP.tanggal})</p>`+CHANGELOG.map(c=>{const g={};c.item.forEach(([j,t])=>(g[j]=g[j]||[]).push(t));return `<section class="cl-v"><h4>Versi ${esc(c.v)} <small>${esc(c.tgl)} · ${esc(c.judul||'')}</small></h4>${Object.entries(g).map(([j,L])=>`<div class="cl-g"><span class="cl-t cl-${esc(j)}">${esc(j)}</span><ul>${L.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</section>`}).join('')+`<div class="cl-r"><b>Aturan pembaruan</b><ol><li>Catat setiap perubahan di changelog, dengan jenis Fitur, Perbaikan, Peningkatan, Keamanan, atau Lainnya.</li><li>Hari sama: tambahkan ke versi yang ada.</li><li>Hari berbeda: buat entri baru dan naikkan versi.</li><li>Jangan ubah atau tutupi tanda pembuat di footer.</li></ol></div>`,[['Tutup','g']]);
+window.showChangelog=()=>modal('Catatan perubahan',`<p class="mu">Versi saat ini: <b>${APP.versi}</b> (${APP.tanggal})</p>`+CHANGELOG.map(c=>{const g={};c.item.forEach(([j,t])=>(g[j]=g[j]||[]).push(t));return `<section class="cl-v"><h4>Versi ${esc(c.v)} <small>${esc(c.tgl)} · ${esc(c.judul||'')}</small></h4>${Object.entries(g).map(([j,L])=>`<div class="cl-g"><span class="cl-t cl-${esc(j)}">${esc(j)}</span><ul>${L.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</section>`}).join(''),[['Tutup','g']]);
 (async()=>{try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(),c=CHANGELOG[0],e=[];if(c.v!==APP.versi)e.push('APP.versi tidak sama dengan changelog teratas');if(c.tgl!==APP.tanggal)e.push('APP.tanggal tidak sama dengan changelog teratas');if(!t.includes('bendahara-v'+APP.versi))e.push('nama cache di sw.js harus bendahara-v'+APP.versi);if(new Date().toISOString().slice(0,10)>APP.tanggal&&location.hostname==='localhost')e.push('hari sudah berganti: jika ada perubahan hari ini, buat entri changelog baru dan naikkan versi');if(e.length)console.error('ATURAN UPDATE dilanggar:\n- '+e.join('\n- '))}catch(x){}})();
-</script><style>.ov{padding-bottom:calc(var(--ft,46px) + 8px)!important}.ts{bottom:calc(var(--ft,46px) + 20px)!important}#app main{padding-bottom:calc(var(--ft,46px) + 18px)}nav.side{padding-bottom:calc(var(--ft,46px) + 10px)!important}#lg{padding-bottom:var(--ft,46px)}.ov .box{max-height:calc(100% - 24px)!important}</style><script id="g1">
+</script><style>button svg,button svg *,.nv svg,.nv svg *{pointer-events:none}.ov .mh .x{display:grid!important;place-items:center;width:38px;height:38px;padding:0!important;margin:0;line-height:0;font-size:0;flex:none;border-radius:50%}.ov .mh .x svg{display:block;width:18px;height:18px;margin:0;vertical-align:baseline}.ov{padding-bottom:calc(var(--ft,46px) + 8px)!important}.ts{bottom:calc(var(--ft,46px) + 20px)!important}#app main{padding-bottom:calc(var(--ft,46px) + 18px)}nav.side{padding-bottom:calc(var(--ft,46px) + 10px)!important}#lg{padding-bottom:var(--ft,46px)}.ov .box{max-height:calc(100% - 24px)!important}</style><script id="g1">
 (async()=>{const A='b3nd',B='ah4ra',C='-rh',D='2026',E='uArn7UsWplBOhJvVLbkHN3iWyTKRzjALGI/LiEI0Hn++uqgIzTYc0t97',N='9790d589bdb8469c4ecc49cb07a9056b496b40f92842eb2e87eddc5d5409c862',X='H:8608b5f5220de4bc82f82e6acf69f6b43470c9fc8e36cd79eb81ed87e15e99fe';
 const T=new TextEncoder(),hx=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),sha=async s=>hx(await crypto.subtle.digest('SHA-256',T.encode(s)));
 let ov;const lock=()=>{if(window.__lk)return;window.__lk=1;window.__cr=0;try{document.body.replaceChildren()}catch(e){}ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#032f1e;color:#fff;font:600 16px sans-serif;text-align:center;padding:24px';ov.textContent='Aplikasi dihentikan karena tanda pembuat (Rasyid Harahap) diubah atau ditutupi. Pulihkan file aslinya.';document.documentElement.append(ov);setInterval(()=>{if(!ov.isConnected)document.documentElement.append(ov)},300)};
