@@ -743,14 +743,14 @@ function tagihanForm(id){const t=S.tagihan.find(x=>x.id===id)||{jadwal:'sekali',
  const o={nama:n,jumlah:j,jadwal:$('#t_s').value,kelas:$$('.ckl input:checked').map(i=>i.value),aktif:$('#t_a').checked};id?Object.assign(t,o):S.tagihan.push({id:uid(),...o});save();render();toast('Tersimpan')}]])}
 const delT=id=>ask('Hapus tagihan ini beserta catatan pembayarannya? Catatan uang masuk yang sudah ada tidak berubah.',()=>{S.tagihan=S.tagihan.filter(x=>x.id!==id);Object.keys(S.bayar).filter(k=>k.startsWith(id+'|')).forEach(k=>delete S.bayar[k]);S.trx.forEach(t=>{if(t.ref&&t.ref.startsWith('bayar:'+id+'|'))delete t.ref});save();render()});
 function delK(id){if(S.siswa.some(s=>s.kid===id))return toast('Masih ada siswa di kelas ini');ask('Hapus kelas ini?',()=>{S.kelas=S.kelas.filter(k=>k.id!==id);S.kelas.forEach(k=>{if(k.next===id)k.next=undefined});save();render()})}
+function naikDo(ex,rs){const ta=S.set.ta;let up=0,lu=0;S.siswa.filter(s=>!s.lulus).forEach(s=>{s.kh=s.kh||{};s.kh[ta]=s.kid;if(ex.has(s.id))return;const nx=nextId(kls(s.kid));if(nx==='L'){s.lulus=ta;lu++}else if(nx){s.kid=nx;up++;if(rs)s.spp=null}});S.set.naik[ta]=1;S.set.ta=ta+1;S.set.sem=1;return{up,lu}}
 function naikM(){const ta=S.set.ta,A=S.siswa.filter(s=>!s.lulus);if(!A.length)return toast('Belum ada siswa aktif');
  const miss=S.kelas.filter(k=>A.some(s=>s.kid===k.id)&&!nextId(k));
  if(miss.length){const bad=miss.filter(k=>!kRm(k)),mk=miss.filter(k=>kRm(k));return modal('Kelas tujuan belum ada',(mk.length?`<p>Kelas tujuan berikut belum dibuat:</p><div class="kv">${mk.map(k=>`<span>${esc(k.nama)} →</span><b class="no">${esc(nextTxt(k).replace('belum ada kelas ',''))}</b>`).join('')}</div>`:'')+(bad.length?`<p class="il">Nama kelas harus diawali angka romawi, mis. VII A: <b>${bad.map(k=>esc(k.nama)).join(', ')}</b></p>`:''),[['Tutup','g'],...(mk.length?[['Buat kelas tujuan','p',()=>{mk.forEach(k=>{const r=kRm(k),nm=toRm(r.n+1)+k.nama.trim().slice(r.h.length);if(!S.kelas.some(c=>nk(c.nama)===nk(nm)))S.kelas.push({id:uid(),nama:nm,spp:0,wali:''})});S.kelas.sort(KCMP);save();render();toast('Kelas tujuan dibuat. Atur SPP-nya lalu ulangi.');setTimeout(naikM,50);return false}]]:[])])}
  const rows=S.kelas.filter(k=>A.some(s=>s.kid===k.id)).map(k=>`<span>${esc(k.nama)} → ${esc(nextTxt(k))}</span><b>${A.filter(s=>s.kid===k.id).length}</b>`).join('');
  modal(`Naik kelas → TA ${ta+1}/${ta+2}`,(S.set.naik[ta]?'<p class="il" style="margin:0 0 10px">TA ini sudah pernah diproses.</p>':'')+`<div class="kv">${rows}</div><label class="ck" style="margin-top:8px"><input type="checkbox" id="nk_r" checked><span>Pakai tarif SPP kelas baru</span></label><small style="margin:8px 0 6px">Tidak naik / tinggal kelas (centang)</small><input class="in" placeholder="Cari siswa…" oninput="nkF(this.value)"><div class="ckl" id="nk">${[...A].sort((a,b)=>ko(a.kid)-ko(b.kid)||a.nama.localeCompare(b.nama)).map(s=>`<label class="ck"><input type="checkbox" value="${s.id}"><span>${esc(s.nama)} <small style="display:inline">· ${esc(kn({kid:s.kid}))}</small></span></label>`).join('')}</div>`,
  [['Batal','g'],['Naikkan','p',()=>{const ex=new Set($$('#nk input:checked').map(i=>i.value)),rs=$('#nk_r').checked;
-  A.forEach(s=>{s.kh=s.kh||{};s.kh[ta]=s.kid;if(ex.has(s.id))return;const k=kls(s.kid),nx=nextId(k);if(nx==='L')s.lulus=ta;else{s.kid=nx;if(rs)s.spp=null}});
-  S.set.naik[ta]=1;S.set.ta=ta+1;S.set.sem=1;syncP();save();render();toast('Kenaikan kelas selesai')}]])}
+  naikDo(ex,rs);syncP();save();render();toast('Kenaikan kelas selesai')}]])}
 const nkF=v=>$$('#nk label').forEach(l=>l.style.display=l.textContent.toLowerCase().includes(v.toLowerCase())?'':'none');
 /* GURU & GAJI */
 VW.guru=()=>`<div class="hd"><h1>Guru & Honor</h1><div class="seg">${[['gaji','Honor'],['tam','Tambahan'],['pot','Potongan'],['data','Data guru']].map(([k,t])=>`<button class="sb ${ui.tab===k?'on':''}" onclick="ui.tab='${k}';render()">${t}</button>`).join('')}</div></div>${ui.tab==='gaji'?gajiHTML():ui.tab==='tam'?tamHTML():ui.tab==='pot'?potHTML():guruHTML()}`;
@@ -980,7 +980,7 @@ async function loadData(u){purgeLocal(OWN());let rows=null;
  if(S.set.sekolah==='Nama Sekolah')S.set.sekolah=UNITS[u];if(!S.set.bendahara&&ME)S.set.bendahara=ME.nama||'';
  OUT.forEach(o=>o.d?put(o.c,o.id,o.d):del(o.c,o.id));
  snapRebuild();if(rows&&!st)SNAP.delete('set|main');
- ui.v='home';ui.q='';ui.kelas='';syncP();save();subscribe()}
+ ui.v='home';ui.q='';ui.kelas='';syncP();save();subscribe();if(rows)setTimeout(()=>window.naikAuto&&window.naikAuto(),900)}
 const unsub=()=>{if(RT&&sb){try{sb.removeChannel(RT)}catch(e){}RT=null}};
 function subscribe(){unsub();if(!sb)return;RT=sb.channel('gr-'+OWN()).on('postgres_changes',{event:'*',schema:'public',table:'gr_records',filter:'owner=eq.'+OWN()},onRemote).subscribe()}
 let rdt;function onRemote(p){const dl=p.eventType==='DELETE',o=dl?p.old:p.new;if(!o||!o.coll||!UNIT||(o.owner&&o.owner!==OWN()))return;const key=o.coll+'|'+o.id;
@@ -1181,7 +1181,7 @@ const l=document.getElementById('lg');if(l&&!l.classList.contains('adm'))showLg(
 .hm-stage h1{margin:0;font-size:15px;font-weight:600;color:#e4f8d4}.hm-stage .v{font-size:clamp(30px,6vw,54px);font-weight:800;letter-spacing:-.03em;white-space:nowrap}
 .hm-stage svg{width:clamp(92px,18vw,150px);transform:rotate(-90deg)}.hm-stage circle{fill:none;stroke-width:12;stroke-linecap:round}
 .hm-arc{stroke:#f7c707;stroke-dasharray:314;animation:arc 1.3s var(--sp) both}
-.hm-g{position:relative;display:grid;place-items:center;text-align:center}.hm-g b{position:absolute;font-size:22px}
+.hm-g{position:relative;display:grid;place-items:center;text-align:center}.hm-g b{position:absolute;font-size:22px}.hm-gw{position:relative;display:grid;place-items:center}.hm-gw b{position:absolute;inset:0;display:grid;place-items:center;line-height:1;text-align:center}
 .hm-sub{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}.hm-sub>div{flex:1 1 130px;padding:12px 14px;border-radius:18px;background:#ffffff1f}.hm-sub small{display:block;color:#e4f8d4}.hm-sub .big{color:#fff;font-size:19px;margin:0}
 .hm-act{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
 .hm-act button{display:grid;justify-items:center;gap:8px;padding:14px 4px;border:0;border-radius:22px;background:var(--cd);color:var(--tx);box-shadow:var(--sh);font:600 13px inherit;font-family:inherit;transition:scale .4s var(--sp),translate .4s var(--sp)}
@@ -1210,7 +1210,7 @@ const rec=S.trx.filter(t=>t.jenis==='in').sort((a,b)=>b.tgl.localeCompare(a.tgl)
 const act_=(l,f,d)=>`<button onclick="${f}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${l}</button>`;
 const sub=(l,v)=>`<div><small>${l}</small><div class="big" data-n="${v}">${rp(v)}</div></div>`;
 return `<section class="hm-stage"><div><h1>Uang masuk ${mLabel(ym)}</h1><div class="v" data-n="${mIn}">${rp(mIn)}</div></div>
-<div class="hm-g"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="#ffffff30"/>${pd?`<circle class="hm-arc" cx="60" cy="60" r="50" style="stroke-dashoffset:${314*(1-pd)}"/>`:''}</svg><b>${Math.round(pd*100)}%</b><small>SPP lunas</small></div>
+<div class="hm-g"><div class="hm-gw"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="#ffffff30"/>${pd?`<circle class="hm-arc" cx="60" cy="60" r="50" style="stroke-dashoffset:${314*(1-pd)}"/>`:''}</svg><b>${Math.round(pd*100)}%</b></div><small>SPP lunas</small></div>
 <div class="hm-sub">${sub('Tahun ajaran '+ta+'/'+(ta+1),taIn)}${sub('Belum lunas',sum(OW,x=>x.o.total))}<div><small>Honor tercatat</small><div class="big">${gp}/${S.guru.length} guru</div></div></div></section>
 <div class="hm-act">${act_('Catat','catatM()','M12 5v14M5 12h14')}${act_(empty?'Buat kelas':'Siswa',empty?"go('siswa');setTimeout(()=>{ui.stab='kelas';render();kelasForm()},200)":"go('siswa')",'M12 12a4 4 0 100-8 4 4 0 000 8M5 21c1-8 13-8 14 0')}${act_('Honor',"go('guru')",'M3 7h18v12H3zM12 10a3 3 0 100 6 3 3 0 000-6M6 4h12')}${act_('Laporan',"go('lap')",'M5 3h10l4 4v14H5zM9 17v-4M13 17V9')}</div>
 <div class="hm-grid"><section class="hm-p"><h3>Enam bulan terakhir</h3><svg class="hm-chart" viewBox="0 0 400 180"><defs><linearGradient id="hmf" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#14a854" stop-opacity=".45"/><stop offset="1" stop-color="#f7c707" stop-opacity="0"/></linearGradient></defs><path d="${ln}L380 155L20 155Z" fill="url(#hmf)"/><path class="hm-line" d="${ln}" fill="none" stroke="#0f9d50" stroke-width="4" stroke-linejoin="round"/>${pt.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#f7c707"><title>${rp(six[i].v)}</title></circle><text x="${p[0]}" y="176" text-anchor="middle">${BS[+six[i].m.slice(5)-1]}</text>`).join('')}</svg></section>
@@ -1536,6 +1536,18 @@ modal('Pindah kelas',`<p style="margin:0 0 12px"><b>${A.length===1?esc(A[0].nama
 [['Batal','g'],['Pindahkan','p',()=>{const t=$('#pd_k').value,rs=$('#pd_r').checked;if(!kls(t))return false;A.forEach(s=>{s.kid=t;if(rs)s.spp=null});save();render();toast(A.length+' siswa dipindah ke '+kls(t).nama)}]])};
 })();
 </script>
+<script id="nkjs">
+(()=>{
+/* Kenaikan kelas otomatis setiap 7 Juli: TA yang berjalan = tahun dari 7 Juli terakhir */
+const taNow=()=>{const d=new Date(),y=d.getFullYear();return(d.getMonth()>6||(d.getMonth()===6&&d.getDate()>=7))?y:y-1};
+window.naikAuto=()=>{try{if(!ME||ME.role==='admin'||!UNIT||SYNC!=='ok'||cur||!S||!S.kelas.length)return;
+ const ta=+S.set.ta;if(!(ta<taNow()))return;
+ const A=S.siswa.filter(x=>!x.lulus);if(!A.length)return;
+ if(S.kelas.some(k=>A.some(x=>x.kid===k.id)&&!nextId(k))){if(!window._nkB){window._nkB=1;naikM()}return}
+ const r=naikDo(new Set(),true);syncP();save();render();toast('Naik kelas otomatis TA '+(ta+1)+'/'+(ta+2)+': '+r.up+' naik, '+r.lu+' lulus')}catch(e){console.error(e)}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(window.naikAuto,600)});
+})();
+</script>
 <script id="appinfo">
 /* ==== ATURAN WAJIB SETIAP KALI APLIKASI DIUBAH ====
  1. Setiap perubahan HARUS dicatat di CHANGELOG di bawah, dengan jenis: Fitur, Perbaikan, Peningkatan, Keamanan, atau Lainnya.
@@ -1553,6 +1565,8 @@ const CHANGELOG=[{v:'1.0.1',tgl:'2026-12-16',judul:'Animasi lebih halus',item:[
 ['Perbaikan','Latar halaman tidak lagi membuat gulir tersendat di HP.'],
 ['Perbaikan','Tombol silang dan tombol panah berikon kini langsung berfungsi saat diketuk di bagian mana pun.'],
 ['Perbaikan','Tombol silang di semua popup kini tepat di tengah.'],
+['Fitur','Naik kelas otomatis setiap 7 Juli: semua siswa aktif naik ke kelas berikutnya, kelas akhir lulus; siswa yang tinggal kelas dikoreksi lewat Pindah kelas.'],
+['Perbaikan','Angka persen SPP lunas di beranda kini tepat di tengah lingkaran.'],
 ['Fitur','Tujuan naik kelas otomatis dan wajib: VII A ke VIII A, kelas akhir (IX untuk MTs, XII untuk MA) lulus. Pilihan tujuan manual dihapus.'],
 ['Fitur','Pindah kelas untuk satu siswa (tombol Pindah) atau banyak siswa sekaligus, ke kelas di tingkat yang sama maupun berbeda.'],
 ['Peningkatan','Mengetuk kelas kini menampilkan daftar siswanya, bukan pengaturan kelas.'],
