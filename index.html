@@ -739,7 +739,7 @@ function kelasForm(id){const k=S.kelas.find(x=>x.id===id)||{},T=klTing(),pp=id&&
  const opt=(a,v)=>a.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join(''),t0=pp?pp.t:lg?'':T[0],u0=pp?pp.u:'A';
  modal(id?'Ubah kelas':'Kelas baru',`<div class="kgrid"><label class="f"><span>Tingkat</span><select class="in" id="k_t" data-plain onchange="kpv()">${lg?`<option value="" selected>Nama lama</option>`:''}${opt(T,t0)}</select></label><label class="f"><span>Sub kelas</span><select class="in" id="k_u" data-plain onchange="kpv()" ${lg?'disabled':''}>${opt(KSUB,u0)}</select></label></div>`+
  `<div class="f"><span>Pratinjau nama kelas</span><div class="kpv" id="k_pv" data-old="${esc(old)}" aria-live="polite">${kpvTxt(t0,u0,old)}</div></div>`+
- fld('Wali kelas','k_w',k.wali,'text','list="gl" placeholder="Nama guru"')+`<datalist id="gl">${S.guru.map(g=>`<option value="${esc(g.nama)}">`).join('')}</datalist>`+rpf('SPP per bulan (default)','k_s',k.spp)+'<small style="margin-top:4px">Tujuan naik kelas otomatis: VII-A ke VIII-A, dan seterusnya. Kelas akhir (IX untuk MTs, XII untuk MA) lulus.</small>',
+ fld('Wali kelas','k_w',k.wali,'text','list="gl" placeholder="Nama guru"')+`<datalist id="gl">${S.guru.map(g=>`<option value="${esc(g.nama)}">`).join('')}</datalist>`+rpf('SPP per bulan (default)','k_s',k.spp),
  [['Batal','g'],['Simpan','p',()=>{const t=$('#k_t').value,n=t?t+'-'+$('#k_u').value:old;if(!n){toast('Pilih tingkat dan sub kelas');return false}
  if(klDup(n,id)){toast('Kelas '+n+' sudah ada');return false}
  const o={nama:n,wali:$('#k_w').value.trim(),spp:nv('#k_s'),next:undefined};id?Object.assign(k,o):S.kelas.push({id:uid(),...o});S.kelas.sort(KCMP);save();render();toast('Tersimpan')}]])}
