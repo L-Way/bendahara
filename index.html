@@ -733,7 +733,7 @@ function kelasHTML(){const A=S.siswa.filter(s=>!s.lulus);
 const KSUB='ABCDEFGHIJK'.split(''),klTing=()=>UNIT==='mas'?['X','XI','XII']:['VII','VIII','IX'];
 function kelasParse(nama){const r=kRm({nama});if(!r)return null;const t=toRm(r.n),u=tailK(r.t).toUpperCase();return klTing().includes(t)&&/^[A-K]$/.test(u)?{t,u}:null}
 function klDup(n,id){const r=kRm({nama:n});return S.kelas.some(c=>{if(c.id===id)return false;if(nk(c.nama)===nk(n))return true;const q=r&&kRm(c);return !!q&&q.n===r.n&&tailK(q.t)===tailK(r.t)})}
-const kpvTxt=(t,u,old)=>{if(!t)return`<div class="ka"><b class="kn">${esc(old)}</b><small>Nama lama dipertahankan. Pilih tingkat untuk menyeragamkan.</small></div>`;const n=klTing().indexOf(t),nx=n<0||n>=klTing().length-1?'Lulus':klTing()[n+1]+'-'+u,nm=t+'-'+u;return`<div class="ka"><b class="kn">${esc(nm)}</b>`+(old&&old!==nm?`<small>sebelumnya ${esc(old)}</small>`:'')+`</div><div class="kx"><small>Naik ke</small><b>${esc(nx)}</b></div>`};
+const kpvTxt=(t,u,old)=>{if(!t)return`<div class="ka"><b class="kn">${esc(old)}</b><small>Nama lama dipertahankan. Pilih tingkat untuk menyeragamkan.</small></div>`;const nm=t+'-'+u;return`<div class="ka"><b class="kn">${esc(nm)}</b>`+(old&&old!==nm?`<small>sebelumnya ${esc(old)}</small>`:'')+`</div>`};
 function kpv(){const t=$('#k_t').value,u=$('#k_u');u.disabled=!t;$('#k_pv').innerHTML=kpvTxt(t,u.value,$('#k_pv').dataset.old||'')}
 function kelasForm(id){const k=S.kelas.find(x=>x.id===id)||{},T=klTing(),pp=id&&k.nama?kelasParse(k.nama):null,lg=!!id&&!pp,old=id?k.nama||'':'';
  const opt=(a,v)=>a.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o}</option>`).join(''),t0=pp?pp.t:lg?'':T[0],u0=pp?pp.u:'A';
